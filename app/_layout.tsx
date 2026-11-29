@@ -10,14 +10,20 @@ import { DbProvider } from '../data/live';
 import { BACKUP_FOLDER_URI, getSetting } from '../data/settings';
 import type { Db } from '../data/types';
 import { AppError } from '../ui/AppError';
-import { clearFatalError, installFatalErrorHandler, useFatalError } from '../ui/fatalError';
+import {
+  clearFatalError,
+  installFatalErrorHandler,
+  toError,
+  useFatalError,
+} from '../ui/fatalError';
 import { MigrationError } from '../ui/MigrationError';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 /** An error while drawing a screen shows the error screen instead of closing the app (GYM-158). */
 export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
-  return <AppError error={error} onRetry={() => void retry()} />;
+  // A thrown value isn't always an Error.
+  return <AppError error={toError(error)} onRetry={() => void retry()} />;
 }
 
 type Started = { db: Db; ok: true } | { ok: false; error: string };
@@ -27,7 +33,7 @@ export default function RootLayout() {
   const [started, setStarted] = useState<Started | null>(null);
   const fatal = useFatalError();
 
-  // Any other fatal error (in a button, a timer, a promise) shows the same screen (GYM-158).
+  // Any other fatal error (in a button or a timer) shows the same screen (GYM-158).
   useEffect(() => installFatalErrorHandler(), []);
 
   useEffect(() => {

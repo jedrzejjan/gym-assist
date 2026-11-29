@@ -14,7 +14,7 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ### 2026-11-29: Errors show an error screen instead of closing the app (GYM-158)
 - **What:** the owner reported that the app sometimes closes when opening a client. Reading the code found no cause. A release build closes on any uncaught JavaScript error and leaves no trace on the phone.
-- **Decision (owner):** catch the error first. The root layout exports Expo Router's `ErrorBoundary` (errors while drawing a screen), and `ui/fatalError.ts` replaces React Native's global handler for fatal errors (buttons, timers, promises). Both show `ui/AppError.tsx` with the error and the first stack lines, and a "Try again" button.
+- **Decision (owner):** catch the error first. The root layout exports Expo Router's `ErrorBoundary` (errors while drawing a screen), and `ui/fatalError.ts` replaces React Native's global handler for fatal errors (buttons, timers; unhandled promise rejections aren't fatal in React Native). Both show `ui/AppError.tsx` with the error and the first stack lines, and a "Try again" button.
 - **Also:** the client row now has the double-tap guard the Profile tab already had. It's the one timing-dependent path found, but not a proven cause.
 - **Lesson:** a product needs a way to see its own errors. Crash reporting (e.g. Sentry) means network calls and a new library, so it waits for the server decision.
 

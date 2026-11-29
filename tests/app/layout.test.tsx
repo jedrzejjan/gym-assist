@@ -41,6 +41,11 @@ describe('errors show the error screen instead of closing the app (GYM-158)', ()
     expect(retry).toHaveBeenCalled();
   });
 
+  test('a thrown value that is not an Error still shows as text', async () => {
+    await render(<ErrorBoundary error={'plain string' as unknown as Error} retry={jest.fn()} />);
+    expect(screen.getByText(/Error: plain string/)).toBeTruthy();
+  });
+
   test('a fatal error anywhere else shows the same screen; Try again goes back to the app', async () => {
     await render(<RootLayout />);
     await waitFor(() => expect(screen.getByText('The update could not finish')).toBeTruthy());

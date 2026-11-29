@@ -1,6 +1,7 @@
 // Keeps a fatal JavaScript error from closing the app (GYM-158). In a release build React
-// Native's default handler closes the app and leaves no trace; this handler keeps the error so
-// the root layout can show it (ui/AppError.tsx) and the trainer can report it.
+// Native's default handler closes the app on a fatal error and leaves no trace; this handler
+// keeps the error so the root layout can show it (ui/AppError.tsx) and the trainer can report
+// it. Unhandled promise rejections aren't fatal in React Native, so they don't reach it.
 import { useSyncExternalStore } from 'react';
 
 type Handler = (error: unknown, isFatal?: boolean) => void;
@@ -18,7 +19,7 @@ const notify = () => {
   for (const listener of listeners) listener();
 };
 
-const toError = (e: unknown) => (e instanceof Error ? e : new Error(String(e)));
+export const toError = (e: unknown): Error => (e instanceof Error ? e : new Error(String(e)));
 
 export function reportFatalError(error: unknown): void {
   current = toError(error);
