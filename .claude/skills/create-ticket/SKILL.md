@@ -1,6 +1,6 @@
 ---
 name: create-ticket
-description: Interactive Jira ticket creation for the Gym Assist project (Jira key GYM). Use it whenever the owner wants a new ticket, story, task, bug or backlog item, or asks to "add", "create", "write up", "refine" or "redesign" a ticket or feature idea, even when they only describe the idea ("I'd like the app to…", "new ticket: …"). It interviews the owner with clickable questions until the outcome is agreed, lets the owner set the priority, handles images (attached or described in words), shows the full draft for approval, and only then creates or updates the ticket in Jira.
+description: Interactive Jira ticket creation for the Gym Assist project (Jira key GYM). Use it whenever the owner wants a new ticket, story, task or backlog item, or asks to "add", "create", "write up", "refine" or "redesign" a ticket or feature idea, even when they only describe the idea ("I'd like the app to…", "new ticket: …"). It interviews the owner with clickable questions and asks for their own thoughts until the outcome is agreed, lets the owner set the priority, handles images (attached or described in words), shows the full draft for approval, and only then creates or updates the ticket in Jira. Not for a bug the owner reports to be fixed (that follows the bug rule: ticket, investigate, fix) and not for starting work on an existing ticket ("start GYM-107").
 ---
 
 # Create a ticket with the owner
@@ -8,6 +8,11 @@ description: Interactive Jira ticket creation for the Gym Assist project (Jira k
 The owner is the product owner of Gym Assist; you are the developer. A ticket is a contract about **what** the owner wants, written so that later work (Penpot boards, the plan, the code) can't drift from it. The owner's words are often short ("reduce list of exercises"), so the value of this skill is the alignment: turning a short idea into an outcome the owner recognises as theirs, without deciding things on their behalf.
 
 The model for this is GYM-157 ("Modify exercise"): the owner gave one line, Claude asked where it should live, sketched three screens, the owner renamed two labels and asked a question about the sheet, and the approved design went into the ticket word for word.
+
+## When not to use it
+
+- **A bug the owner reports:** the owner's rule is to create a Bug ticket, investigate and fix it, asking first only when the fix is complex or wide. Don't run this interview for it.
+- **Starting an existing ticket** ("start GYM-107", "work on GYM-157"): that's CLAUDE.md's "Working on a ticket". Use this skill only when the owner wants to change what a ticket asks for.
 
 ## Pace
 
@@ -47,13 +52,15 @@ Ask in one round:
 
 - **Type:** Story (a trainer-facing feature), Task (technical or design work), or Bug (something broken).
 - **Priority:** Highest, High, Medium, Low or Lowest. The owner decides; never pick it for them, and don't mark any priority as recommended (Type and Placement can have a recommendation). A question allows 4 options, so offer Highest to Low and mention that Lowest is available through "Other".
-- **Placement:** the current or next sprint, or the backlog. Find the sprints with a JQL search such as `project = GYM AND (sprint in openSprints() OR sprint in futureSprints())`, which returns each issue's sprint name and id. New stories normally go under the epic "Stage 3: Backlog after the MVP" (GYM-4); Play Store work goes under "Stage 4" (GYM-5).
+- **Placement:** the current or next sprint, or the backlog. Find the sprints with a JQL search such as `project = GYM AND (sprint in openSprints() OR sprint in futureSprints())`, which returns each issue's sprint name and id. New work after the MVP goes under the epic "Stage 3: Backlog after the MVP" (GYM-4), Play Store work under "Stage 4" (GYM-5); if it clearly belongs to another stage epic, ask.
 
-For a Bug, also ask what happens, what was expected, how often, and on which build; those go in the ticket.
+**Refining an existing ticket:** show its current type, priority and placement and ask whether to keep or change them, in the same round. Still no recommended priority.
+
+For a Bug the owner wants written up but not fixed now, also ask what happens, what was expected, how often, and on which build; those go in the ticket.
 
 ## Step 4: Images
 
-- **The owner shared an image:** attach it to the ticket if the Jira tools can upload attachments (create the ticket first, then attach and reference it). If they can't, describe the image in words in the ticket: what it shows, the style (outline, filled, colours), and what it's for. If it's a stock picture or has a watermark, say that it is a reference only and name a free-licence equivalent (e.g. a Material Symbols icon) or "draw it in Penpot".
+- **The owner shared an image:** the Jira tools here usually can't upload files, so describe the image in words in the ticket and offer that the owner attaches the file in Jira themselves. If an upload tool is available, attach it in Step 6, after approval. The description in words covers: what it shows, the style (outline, filled, colours), and what it's for. If it's a stock picture or has a watermark, say that it is a reference only and name a free-licence equivalent (e.g. a Material Symbols icon) or "draw it in Penpot".
 - **You made a sketch:** a sketch can't be attached, so the approved design goes into the ticket as numbered steps in words, precise enough to redraw it (labels, order of actions, what each tap does). That written design is the contract, not the sketch.
 - **No image needed:** say nothing about images.
 
@@ -91,7 +98,7 @@ Then ask one clickable question: approve the draft, or change it. Apply changes 
 
 Only after approval:
 
-1. Create the issue with `createJiraIssue` (project GYM, the chosen type, priority, parent epic, and the sprint id if it goes into a sprint), or update the existing ticket with `editJiraIssue` when refining.
-2. Add the label `needs-owner` if the ticket says it needs owner approval: a schema change, a new library, a screen or flow that differs from the approved Penpot design, or a change to CI or repo settings (CLAUDE.md, "Owner approval").
-3. Attach the image if there is one and the tools allow it.
+1. Create the issue with `createJiraIssue` (project GYM, the chosen type, `priority`, `parent` epic, and `assignToSprint` with the sprint id if it goes into a sprint), or update the existing ticket with `editJiraIssue` when refining (a sprint move goes through `transitionJiraIssue` with `sprintId` or `assignToBacklog`).
+2. Add the label `needs-owner` when the work will need the owner's approval at PR time, so it's visible on the board early. CLAUDE.md's "Owner approval" list is the reference: a change to the spec, CLAUDE.md or a product decision; the database schema, the folder layers or a new library; a screen or flow that differs from the approved Penpot design; CI/CD, repo settings or infrastructure.
+3. Attach the image only if an upload tool is available.
 4. Report the ticket key with its link, its priority and where it went. Then stop: don't start the ticket unless the owner asks.
