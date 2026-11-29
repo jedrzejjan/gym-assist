@@ -125,6 +125,11 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Incidents and bugs
 
+### 2026-11-29: CI red again after Expo upstream releases (GYM-159, after GYM-101 and GYM-150)
+- **What:** `npm run doctor` failed on PR #53 because Expo released `expo` 58.1.0 and five patch versions. Nothing in our code changed. It's the third time this kind of drift has blocked every PR.
+- **Fix:** `npx expo install --fix` in its own PR, merged before the PR it blocked (owner: "fix the CI first").
+- **Open question for the owner:** make `expo-doctor` advisory in CI (GYM-38), so drift is reported without blocking.
+
 ### 2026-11-24: drizzle-kit wrote a migration that would have failed on every phone (GYM-144)
 - **What happened:** `drizzle-kit generate` needs a terminal to ask "is this a rename?" when a column is dropped and others are added, so the migration was generated in two passes and merged. The generated table rebuild then copied the *new* columns from the old table (`INSERT … SELECT "subcategory", "equipment" … FROM exercises`), and it quoted the `lower("name_en")` index expression as a column name. Both would have failed on an updated phone.
 - **How it was caught:** the test "migration 0001 keeps a v1 exercise, its id and its sets", which migrates a real version-1 database (`createTestDbAt(1)`), and every `createTestDb()`.
