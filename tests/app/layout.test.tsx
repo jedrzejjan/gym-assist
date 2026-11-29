@@ -24,3 +24,31 @@ test('a failed migration shows the error screen instead of the app', async () =>
   expect(screen.getByText('Error: migration v4 failed')).toBeTruthy();
   expect(screen.getByText('Close app')).toBeTruthy();
 });
+
+describe('errors show the error screen instead of closing the app (GYM-158)', () => {
+  const { ErrorBoundary } = require('../../app/_layout');
+  const { reportFatalError, clearFatalError } = require('../../ui/fatalError');
+  const { act, fireEvent } = require('@testing-library/react-native');
+
+  afterEach(() => clearFatalError());
+
+  test('an error while drawing a screen shows the message; Try again retries', async () => {
+    const retry = jest.fn(() => Promise.resolve());
+    await render(<ErrorBoundary error={new TypeError('x is undefined')} retry={retry} />);
+    expect(screen.getByText('Something went wrong')).toBeTruthy();
+    expect(screen.getByText(/TypeError: x is undefined/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(retry).toHaveBeenCalled();
+  });
+
+  test('a fatal error anywhere else shows the same screen; Try again goes back to the app', async () => {
+    await render(<RootLayout />);
+    await waitFor(() => expect(screen.getByText('The update could not finish')).toBeTruthy());
+    await act(() => reportFatalError(new Error('boom in a button')));
+    expect(screen.getByText('Something went wrong')).toBeTruthy();
+    expect(screen.getByText(/Error: boom in a button/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.queryByText('Something went wrong')).toBeNull();
+    expect(screen.getByText('The update could not finish')).toBeTruthy();
+  });
+});

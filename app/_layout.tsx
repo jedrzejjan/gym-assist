@@ -1,5 +1,5 @@
 import { Poppins_400Regular, Poppins_600SemiBold, useFonts } from '@expo-google-fonts/poppins';
-import { Stack } from 'expo-router';
+import { type ErrorBoundaryProps, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useState } from 'react';
 
@@ -9,15 +9,26 @@ import { openFolder } from '../data/files';
 import { DbProvider } from '../data/live';
 import { BACKUP_FOLDER_URI, getSetting } from '../data/settings';
 import type { Db } from '../data/types';
+import { AppError } from '../ui/AppError';
+import { clearFatalError, installFatalErrorHandler, useFatalError } from '../ui/fatalError';
 import { MigrationError } from '../ui/MigrationError';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** An error while drawing a screen shows the error screen instead of closing the app (GYM-158). */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return <AppError error={error} onRetry={() => void retry()} />;
+}
 
 type Started = { db: Db; ok: true } | { ok: false; error: string };
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Poppins_400Regular, Poppins_600SemiBold });
   const [started, setStarted] = useState<Started | null>(null);
+  const fatal = useFatalError();
+
+  // Any other fatal error (in a button, a timer, a promise) shows the same screen (GYM-158).
+  useEffect(() => installFatalErrorHandler(), []);
 
   useEffect(() => {
     openAppDatabase()
@@ -44,6 +55,7 @@ export default function RootLayout() {
     if (ready) SplashScreen.hideAsync().catch(() => {});
   }, [ready]);
 
+  if (fatal) return <AppError error={fatal} onRetry={clearFatalError} />;
   if (!ready) return null; // the splash screen stays up
   if (!started.ok) return <MigrationError error={started.error} />;
   return (

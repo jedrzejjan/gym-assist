@@ -51,3 +51,13 @@ test('"Add client" opens the form', async () => {
   await fireEvent.press(screen.getByText('Add client'));
   expect(mockRouter.push).toHaveBeenCalledWith('/clients/add');
 });
+
+test('a quick double tap on a client opens it once (GYM-158)', async () => {
+  const db = createTestDb();
+  const anna = createClient(db, { ...base, firstName: 'Anna' });
+  await renderWithDb(<Clients />, db);
+  await fireEvent.press(screen.getByText('Anna'));
+  await fireEvent.press(screen.getByText('Anna'));
+  expect(mockRouter.push).toHaveBeenCalledTimes(1);
+  expect(mockRouter.push).toHaveBeenCalledWith(`/clients/${anna}`);
+});
