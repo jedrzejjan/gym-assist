@@ -12,6 +12,16 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-11-29: New tickets are made with the owner through a skill (GYM-160)
+- **Decision (owner):** `.claude/skills/create-ticket` runs ticket creation as an interview. The steps:
+  - clickable questions, and the owner's own thoughts after every round and sketch;
+  - a sketch for anything with a screen;
+  - the owner picks the priority, never pre-selected;
+  - images are attached or described in words;
+  - the full draft is shown for approval before anything is written to Jira.
+- **Why:** the owner's ideas arrive as one line. GYM-157 showed that a short interview plus a sketch turns them into a ticket the owner recognises as theirs.
+- **Tested:** a dry run on a made-up idea (nothing written to Jira) and the live redesign of GYM-107. The owner's feedback from the second test, "ask for my own thoughts", is now a step.
+
 ### 2026-11-24: The library upgrade runs in app code, once, keyed by a version (GYM-144, GYM-149)
 - **Decision (owner-approved plan):** migration 0001 changes the schema only. A JS step, `syncLibrary` (`data/library.ts`), runs at every start in one transaction. Below `library.version = 2` it maps the old exercises onto the 831-exercise library by name or alias (ids and history stay), deletes the unmatched ones with their history and emptied sessions, and inserts the rest. At version 2 it only adds exercises whose names are all free.
 - **Why:** matching by aliases with Polish case folding needs JS, not SQL. The version key makes the destructive part happen exactly once, so a custom exercise added after the upgrade is never deleted on a later start.
