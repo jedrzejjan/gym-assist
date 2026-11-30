@@ -70,6 +70,9 @@ export const exercises = sqliteTable(
     // 1 = most common, listed first; 4 = really uncommon. The trainer's own exercises get 1.
     importance: integer('importance').notNull().default(1),
     isCustom: integer('is_custom', { mode: 'boolean' }).notNull().default(false),
+    // Starred by the trainer, listed first when choosing an exercise (GYM-107). The library sync
+    // never changes it.
+    isFavourite: integer('is_favourite', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },

@@ -2,13 +2,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { addCustomExercise, DuplicateNameError } from '../../data/exercises';
+import { addCustomExercise, DuplicateNameError, foldName, getExercise } from '../../data/exercises';
 import { mutate, useDb } from '../../data/live';
 import { addExerciseToSession } from '../../data/sessions';
 import {
   EQUIPMENT,
   type Equipment,
   equipmentName,
+  type Level,
+  levelName,
+  LEVELS,
   type Muscle,
   muscleName,
   MUSCLES,
@@ -40,6 +43,7 @@ const TYPE_OPTIONS = TRAINING_TYPES.map((t) => ({ value: t, label: t }));
 const PATTERN_OPTIONS = PATTERNS.map((p) => ({ value: p, label: patternName(p) }));
 const EQUIPMENT_OPTIONS = EQUIPMENT.map((e) => ({ value: e, label: equipmentName(e) }));
 const MUSCLE_OPTIONS = MUSCLES.map((m) => ({ value: m, label: muscleName(m).en }));
+const LEVEL_OPTIONS = LEVELS.map((l) => ({ value: l, label: levelName(l) }));
 
 /**
  * Boards `library / add exercise` and `- muscles open` (GYM-149). Required: English name,
@@ -47,23 +51,36 @@ const MUSCLE_OPTIONS = MUSCLES.map((m) => ({ value: m, label: muscleName(m).en }
  * only for Push, Pull and Core. The trainer's own exercise gets importance 1, so it lists first.
  * Opened from a session as "New exercise" (`?returnTo=session&sessionId=…`), saving also adds the
  * exercise to that session and opens it.
+ *
+ * Modify exercise (GYM-157, boards `library / add exercise - modify` and `- name changed`):
+ * `?basedOn=<id>` pre-fills the form from that exercise (the Polish name stays empty) and adds
+ * Secondary muscles and Level. "Save as new exercise" needs a different English name; the copy
+ * also keeps the original's mechanic. The original never changes.
  */
 export default function AddExercise() {
   const db = useDb();
-  const { returnTo, sessionId } = useLocalSearchParams<{
+  const { returnTo, sessionId, basedOn } = useLocalSearchParams<{
     returnTo?: string;
     sessionId?: string;
+    basedOn?: string;
   }>();
+  // Read once: the form is a snapshot of the original, not a live view of it.
+  const [original] = useState(() => (basedOn ? getExercise(db, basedOn) : null));
   const toSession = returnTo === 'session' && sessionId ? sessionId : null;
-  const [nameEn, setNameEn] = useState('');
+  const yes = (b: boolean | undefined) => (b ? 'yes' : 'no') as 'no' | 'yes';
+  const [nameEn, setNameEn] = useState(original?.nameEn ?? '');
   const [namePl, setNamePl] = useState('');
-  const [trainingType, setTrainingType] = useState<TrainingType | null>(null);
-  const [pattern, setPattern] = useState<Pattern | null>(null);
-  const [subcategory, setSubcategory] = useState<Subcategory | null>(null);
-  const [equipment, setEquipment] = useState<Equipment | null>(null);
-  const [muscles, setMuscles] = useState<Muscle[]>([]);
-  const [unilateral, setUnilateral] = useState<'no' | 'yes'>('no');
-  const [bodyweight, setBodyweight] = useState<'no' | 'yes'>('no');
+  const [trainingType, setTrainingType] = useState<TrainingType | null>(
+    original?.trainingType ?? null,
+  );
+  const [pattern, setPattern] = useState<Pattern | null>(original?.pattern ?? null);
+  const [subcategory, setSubcategory] = useState<Subcategory | null>(original?.subcategory ?? null);
+  const [equipment, setEquipment] = useState<Equipment | null>(original?.equipment ?? null);
+  const [muscles, setMuscles] = useState<Muscle[]>(original?.primaryMuscles ?? []);
+  const [secondary, setSecondary] = useState<Muscle[]>(original?.secondaryMuscles ?? []);
+  const [level, setLevel] = useState<Level | null>(original?.level ?? null);
+  const [unilateral, setUnilateral] = useState(yes(original?.unilateral));
+  const [bodyweight, setBodyweight] = useState(yes(original?.usesBodyweight));
   const [duplicate, setDuplicate] = useState(false);
   const saving = useRef(false); // a double tap must not save twice
 
@@ -74,7 +91,11 @@ export default function AddExercise() {
     trainingType !== null &&
     (cardio || pattern !== null) &&
     equipment !== null &&
-    muscles.length > 0;
+    muscles.length > 0 &&
+    // A copy needs its own name (the duplicate check would refuse it anyway).
+    (original === null || foldName(nameEn) !== foldName(original.nameEn));
+  // A muscle is primary or secondary, not both.
+  const secondaryShown = secondary.filter((m) => !muscles.includes(m));
 
   const choosePattern = (p: Pattern) => {
     setPattern(p);
@@ -98,6 +119,9 @@ export default function AddExercise() {
           primaryMuscles: muscles,
           unilateral: unilateral === 'yes',
           usesBodyweight: bodyweight === 'yes',
+          ...(original
+            ? { secondaryMuscles: secondaryShown, level, mechanic: original.mechanic }
+            : {}),
         });
         // One user action, one transaction: the new exercise joins the session or nothing is saved.
         if (toSession) sessionExerciseId = addExerciseToSession(tx, toSession, exerciseId);
@@ -111,7 +135,10 @@ export default function AddExercise() {
       throw e;
     }
     if (toSession && sessionExerciseId) {
-      router.replace(`/session/${toSession}/exercise/${sessionExerciseId}`);
+      // Opened from the session page or from a choose screen: back from the exercise returns to
+      // the session page either way.
+      router.dismissTo(`/session/${toSession}`);
+      router.push(`/session/${toSession}/exercise/${sessionExerciseId}`);
     } else {
       router.back();
     }
@@ -125,9 +152,16 @@ export default function AddExercise() {
           back={{ label: toSession ? '‹ Session' : '‹ Library', onPress: () => router.back() }}
         />
       }
-      footer={<Button label="Save exercise" onPress={save} disabled={!valid} />}
+      footer={
+        <Button
+          label={original ? 'Save as new exercise' : 'Save exercise'}
+          onPress={save}
+          disabled={!valid}
+        />
+      }
     >
       <View style={styles.form}>
+        {original ? <Text variant="small">{`Based on ${original.nameEn}`}</Text> : null}
         <TextField
           label="English name *"
           value={nameEn}
@@ -176,6 +210,18 @@ export default function AddExercise() {
           value={muscles}
           onChange={setMuscles}
         />
+        {original ? (
+          <>
+            <MultiSelect
+              label="Secondary muscles"
+              options={MUSCLE_OPTIONS.filter((o) => !muscles.includes(o.value))}
+              value={secondaryShown}
+              onChange={setSecondary}
+              emptyText="None"
+            />
+            <Select label="Level" options={LEVEL_OPTIONS} value={level} onChange={setLevel} />
+          </>
+        ) : null}
         <View style={styles.toggle}>
           <Text variant="label">Unilateral</Text>
           <Chips
@@ -195,8 +241,9 @@ export default function AddExercise() {
           />
         </View>
         <Text variant="small">
-          * required · Primary muscles: pick one or more · Subcategory only for Push, Pull and Core
-          · no pattern for Cardio
+          {original
+            ? '* required · the English name must differ from the original · Primary muscles: pick one or more · Subcategory only for Push, Pull and Core · no pattern for Cardio'
+            : '* required · Primary muscles: pick one or more · Subcategory only for Push, Pull and Core · no pattern for Cardio'}
         </Text>
       </View>
     </Screen>

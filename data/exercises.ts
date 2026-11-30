@@ -6,6 +6,7 @@ import { count, eq, isNotNull, sql } from 'drizzle-orm';
 import {
   type Equipment,
   type Level,
+  type Mechanic,
   type Muscle,
   type Pattern,
   PATTERNS,
@@ -30,6 +31,8 @@ export type ExerciseListItem = {
   importance: number;
   usesBodyweight: boolean;
   isCustom: boolean;
+  /** Starred by the trainer (GYM-107); the choose screens list these first. */
+  isFavourite: boolean;
   /** The alias a search matched, when neither the English nor the Polish name did. */
   matchedAlias: string | null;
 };
@@ -39,6 +42,7 @@ export type ExerciseDetail = ExerciseListItem & {
   secondaryMuscles: Muscle[];
   unilateral: boolean;
   level: Level | null;
+  mechanic: Mechanic | null;
   aliases: string[];
 };
 
@@ -87,6 +91,7 @@ function listItem(r: Row, primary: Muscle[], matchedAlias: string | null): Exerc
     importance: r.importance,
     usesBodyweight: r.usesBodyweight,
     isCustom: r.isCustom,
+    isFavourite: r.isFavourite,
     matchedAlias,
   };
 }
@@ -139,6 +144,7 @@ export function getExercise(db: DbOrTx, id: string): ExerciseDetail | null {
     secondaryMuscles: muscles.secondary,
     unilateral: row.unilateral,
     level: row.level as Level | null,
+    mechanic: row.mechanic as Mechanic | null,
     aliases,
   };
 }
@@ -162,6 +168,21 @@ export function countByPattern(db: DbOrTx): Record<Pattern, number> {
 }
 
 /** Every English name and alias: what the CSV import may refer to. */
+/**
+ * Stars or unstars an exercise (GYM-107) and bumps its `updated_at`. Call it inside one `mutate`
+ * from the screen, so the automatic backup runs.
+ */
+export function setFavourite(db: DbOrTx, id: string, favourite: boolean): void {
+  // The run() result is driver-specific (typed unknown), so returning() tells whether the row exists.
+  const updated = db
+    .update(exercises)
+    .set({ isFavourite: favourite, updatedAt: nowIso() })
+    .where(eq(exercises.id, id))
+    .returning({ id: exercises.id })
+    .all();
+  if (updated.length === 0) throw new Error(`No exercise ${id}`);
+}
+
 export function allExerciseNames(db: DbOrTx): string[] {
   return [
     ...db.select({ n: exercises.nameEn }).from(exercises).all(),
@@ -180,6 +201,10 @@ export type NewExercise = {
   primaryMuscles: Muscle[];
   unilateral: boolean;
   usesBodyweight: boolean;
+  /** Not asked by the form; copied from the original by Modify exercise (GYM-157). */
+  secondaryMuscles?: Muscle[];
+  level?: Level | null;
+  mechanic?: Mechanic | null;
 };
 
 /** "An exercise with this name already exists" (spec section 5, Add exercise). */
@@ -194,7 +219,8 @@ export class DuplicateNameError extends Error {
  * Saves the trainer's own exercise (`is_custom = 1`, importance 1 so it lists first; GYM-149).
  * The English name is trimmed and must differ, ignoring case, from every English name and alias;
  * the check is in JS (Polish letters fold too), the unique indexes are the backstop. Cardio has
- * no pattern. Muscles are saved as primary (Add exercise asks for those only).
+ * no pattern. The form's muscles are primary; secondary muscles, level and mechanic come only from
+ * Modify exercise (GYM-157).
  * Call it inside one `mutate` from the screen.
  */
 export function addCustomExercise(db: DbOrTx, e: NewExercise): string {
@@ -225,6 +251,8 @@ export function addCustomExercise(db: DbOrTx, e: NewExercise): string {
         equipment: e.equipment,
         unilateral: e.unilateral,
         usesBodyweight: e.usesBodyweight,
+        level: e.level ?? null,
+        mechanic: e.mechanic ?? null,
         importance: 1,
         isCustom: true,
         createdAt: now,
@@ -236,15 +264,23 @@ export function addCustomExercise(db: DbOrTx, e: NewExercise): string {
     if (String(err).includes('UNIQUE')) throw new DuplicateNameError(nameEn);
     throw err;
   }
+  // A muscle is either primary or secondary (the key is exercise + muscle): primary wins.
+  const secondary = (e.secondaryMuscles ?? []).filter((m) => !e.primaryMuscles.includes(m));
   db.insert(exerciseMuscles)
-    .values(
-      e.primaryMuscles.map((muscle) => ({
+    .values([
+      ...e.primaryMuscles.map((muscle) => ({
         exerciseId: id,
         muscle,
         role: 'primary' as const,
         updatedAt: now,
       })),
-    )
+      ...secondary.map((muscle) => ({
+        exerciseId: id,
+        muscle,
+        role: 'secondary' as const,
+        updatedAt: now,
+      })),
+    ])
     .run();
   return id;
 }

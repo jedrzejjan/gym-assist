@@ -15,6 +15,13 @@
       "when": 1795476392186,
       "tag": "0001_exercise_library_v2",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1796042446026,
+      "tag": "0002_favourite_exercises",
+      "breakpoints": true
     }
   ]
 }

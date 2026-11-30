@@ -12,6 +12,28 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-11-30: Modify exercise copies everything, and the sheet is shared (GYM-157)
+- **Decision (owner):** a modified copy takes all the original's properties, including the ones the form never asked for. So the form, only when modifying, shows Secondary muscles and Level, and the mechanic is copied silently. The plain Add exercise form is unchanged.
+- **Shared sheet:** the GYM-107 review found the sheet's actions copied into both choose screens. Before adding "Modify exercise", they moved into `ui/ExerciseSheet`, so the two screens can't drift apart.
+- **Data guard:** `exercise_muscles` is keyed by exercise and muscle, so a muscle in both roles would crash the save. The form doesn't offer primary muscles as secondary, and `addCustomExercise` drops any overlap.
+- **Navigation:** after saving with a session, the form goes back to the session page and then opens the exercise (`dismissTo` + `push`, as the choose screens do), so Back works from either entry point.
+
+### 2026-11-30: Favourites are a column, and older backups stay refused (GYM-107)
+- **Decision (owner):** a starred exercise is `exercises.is_favourite`, added by migration 0002 (schema 3). The migration only adds the column, so an update keeps every row and its history; `syncLibrary` never touches the flag; backups carry it because they export whole tables.
+- **Trade-off accepted by the owner:** backups made before the update (schema 2) are refused on restore, because restoring older schemas (GYM-131) was never built. Rejected: a list of ids in `app_settings` (no schema change, but a less natural model) and building older-backup restore first.
+- **How it was built:** the design, Penpot boards and plan came from a side session; this session built it inline from the plan, with one reviewer at the end. The ordering is a pure function (`domain/favourites.ts`); the ⋮ sheet (`ui/BottomSheet.tsx`) is shared with GYM-157, which adds "Modify exercise".
+- **What the checks caught:** the React compiler lint rejected a helper called during render that built closures touching a ref ("Cannot access refs during render"); the sheet's actions became a plain array.
+
+### 2026-11-29: New tickets are made with the owner through a skill (GYM-160)
+- **Decision (owner):** `.claude/skills/create-ticket` runs ticket creation as an interview. The steps:
+  - clickable questions, and the owner's own thoughts after every round and sketch;
+  - a sketch for anything with a screen;
+  - the owner picks the priority, never pre-selected;
+  - images are attached or described in words;
+  - the full draft is shown for approval before anything is written to Jira.
+- **Why:** the owner's ideas arrive as one line. GYM-157 showed that a short interview plus a sketch turns them into a ticket the owner recognises as theirs.
+- **Tested:** a dry run on a made-up idea (nothing written to Jira) and the live redesign of GYM-107. The owner's feedback from the second test, "ask for my own thoughts", is now a step.
+
 ### 2026-11-29: Errors show an error screen instead of closing the app (GYM-158)
 - **What:** the owner reported that the app sometimes closes when opening a client. Reading the code found no cause. A release build closes on any uncaught JavaScript error and leaves no trace on the phone.
 - **Decision (owner):** catch the error first. The root layout exports Expo Router's `ErrorBoundary` (errors while drawing a screen), and `ui/fatalError.ts` replaces React Native's global handler for fatal errors (buttons, timers; unhandled promise rejections aren't fatal in React Native). Both show `ui/AppError.tsx` with the error and the first stack lines, and a "Try again" button.

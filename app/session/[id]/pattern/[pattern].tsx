@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import { listExercises } from '../../../../data/exercises';
+import { type ExerciseListItem, listExercises, setFavourite } from '../../../../data/exercises';
 import { mutate, useDb, useLive } from '../../../../data/live';
 import { addExerciseToSession, sessionWriteOptions } from '../../../../data/sessions';
 import {
@@ -13,7 +13,10 @@ import {
   type Subcategory,
   subcategoryName,
 } from '../../../../domain/catalogue';
+import { type ChooseRow, favouritesFirst } from '../../../../domain/favourites';
 import { AppBar } from '../../../../ui/AppBar';
+import { ExerciseSheet } from '../../../../ui/ExerciseSheet';
+import { ListHeader } from '../../../../ui/ListHeader';
 import { Chips } from '../../../../ui/Chips';
 import { ListRow } from '../../../../ui/ListRow';
 import { Screen } from '../../../../ui/Screen';
@@ -47,6 +50,9 @@ export default function PatternExercises() {
     [pattern, chip, search],
   );
   const choosing = useRef(false); // a double tap must not add the exercise twice
+  const rows = favouritesFirst(exercises, 'single');
+  // The exercise whose ⋮ sheet is open (GYM-107).
+  const [sheetFor, setSheetFor] = useState<ExerciseListItem | null>(null);
 
   const choose = (exerciseId: string) => {
     if (choosing.current) return;
@@ -94,13 +100,25 @@ export default function PatternExercises() {
         ) : null}
       </View>
       <FlatList
-        data={exercises}
-        keyExtractor={(e) => e.id}
+        data={rows}
+        keyExtractor={(r: ChooseRow<ExerciseListItem>) =>
+          r.kind === 'header' ? `header:${r.label}` : r.item.id
+        }
         keyboardShouldPersistTaps="handled"
         initialNumToRender={12}
-        renderItem={({ item: e }) => (
-          <ListRow title={e.nameEn} subtitle={chooseRowText(e)} onPress={() => choose(e.id)} />
-        )}
+        renderItem={({ item: r }) =>
+          r.kind === 'header' ? (
+            <ListHeader label={r.label} />
+          ) : (
+            <ListRow
+              title={r.item.nameEn}
+              subtitle={chooseRowText(r.item)}
+              starred={r.item.isFavourite}
+              onPress={() => choose(r.item.id)}
+              onMore={() => setSheetFor(r.item)}
+            />
+          )
+        }
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text variant="small">
@@ -110,6 +128,16 @@ export default function PatternExercises() {
             </Text>
           </View>
         }
+      />
+      <ExerciseSheet
+        exercise={sheetFor}
+        onAdd={(e) => choose(e.id)}
+        onModify={(e) =>
+          router.push(`/library/add?basedOn=${e.id}&returnTo=session&sessionId=${id}`)
+        }
+        onDetails={(e) => router.push(`/library/${e.id}`)}
+        onToggleFavourite={(e) => mutate(db, (tx) => setFavourite(tx, e.id, !e.isFavourite))}
+        onClose={() => setSheetFor(null)}
       />
     </Screen>
   );
