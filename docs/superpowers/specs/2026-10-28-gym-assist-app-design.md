@@ -85,7 +85,7 @@ The order can change when the user reprioritises, but Terraform stays first. In 
 1. **Terraform for the GitHub repo.** Bring the existing repo, branch protection, labels and security settings under Terraform with `terraform import`. Use the `integrations/github` provider. Keep the state outside git (HCP Terraform free tier, or local state with backups; check the current limits at setup). Keep `EXPO_TOKEN` out of Terraform. Infra PRs run `terraform fmt -check`, `validate` and `plan`. The user runs `apply` by hand.
 2. **Plan a session in advance and run it live** (GYM-55, High). Before meeting a client, the trainer prepares the session: exercises and target sets. During the meeting they follow the plan and log it, and can change anything on the fly: swap an exercise or its variation, change weight or reps, add or remove exercises. It reuses the log-session screens. One possible model (to be designed, not decided): a planned session is a session with targets filled in ahead of time; a `planned` status would also need a rule next to the one-draft rule.
 3. **Add exercise page.** Moved to the MVP on 2026-11-10 (GYM-70, Jira GYM-29); see section 5, Exercise library. Editing and deleting custom exercises stay here.
-4. **Extra set properties per exercise.** UI for box height, cardio speed and minutes, and set notes. The columns already exist (section 6).
+4. **Extra set properties per exercise.** UI for box height, cardio speed and minutes, and set notes. The columns already exist (section 6). A note per exercise in a session was moved forward and built (GYM-155, section 4); a note per set stays here.
 5. **Left and right side (L/P) for sets.** The UI for the `side` column.
 6. **Choose and add a server.** For backup beyond the phone, sync across devices, and client logins. Candidates: Supabase, Firebase, AWS, Cloudflare Workers + D1, Google Cloud Run.
 7. Progress curve charts.
@@ -139,6 +139,7 @@ The items below came from a review of this spec, not from the user. In Jira they
    - **Exercises that use body weight** (for example pull-ups): the weight typed is the added load, and the set shows as "BW + 10 kg". A blank weight means no added load and shows as "BW", as in the Python tool. The load used for e1RM and % is the client's body weight on the session date plus the added load. The body weight on a date is the latest entry on or before it; for sessions before the first entry, the earliest entry is used. Every client has a body weight (section 5, Profile).
    - **Edit a set:** tap a logged set to change its weight or reps.
    - **Delete a set:** removes the row. The remaining sets keep their numbers, and the next new set gets the next number.
+   - **Note** (GYM-155, owner decisions 2026-11-30; board `log / exercise - note`): one optional note per exercise in the session, in a "Note" box under the sets (placeholder "Add a note (optional)", counter "<n> / 200"). It is saved as the trainer types, trimmed, at most 200 characters; a blank note is no note. Writing a note doesn't reopen a finished exercise. When the "Last time" session had a note, the Last time line ends with a notepad-and-pencil icon; tapping it opens "Note from last time" with that session's date, the note and "Close" (board `log / exercise - last time note`). The note comes from the same session as the Last time sets.
 5. **Keep adding sets.** "Finish exercise" is available after any number of sets.
    A finished exercise can be opened again to add, edit or delete sets.
 6. **Back on the choose-exercise page**, the trainer chooses the next exercise as in step 3. This page also shows:
@@ -163,6 +164,7 @@ The session is saved as a draft after every set. If the app closes or the phone 
 - The session stays finished and does not count as a draft, so it can be edited while a draft is open elsewhere.
 - Removing the last exercise asks "Delete this session?" instead ("<exercise> is its only exercise. A finished session needs at least one."), because a finished session must have at least one exercise. Delete removes the session and returns to History.
 - "Delete session" asks "Delete this session? This cannot be undone."
+- On the summary, an exercise with a note shows the notepad icon next to its name and the full note under its sets (GYM-155, board `history / session - note`). In edit mode the Note box works as in a draft.
 - Recovery and progress update by themselves, because they are computed from sets. The stored 1RM does not change (section 5).
 
 **One draft at a time.** Only one draft session can be open in the whole app. If the trainer starts a session while a draft exists, for the same client or another one, the app asks "A session is already in progress", with "Resume", "Finish it" or "Discard it". For a draft with no exercises, it offers only "Resume" and "Discard it". Discard uses the same "Discard this session?" confirmation.
@@ -305,7 +307,7 @@ exercises ─────────────────────┘
 | `exercise_muscles` | `exercise_id`, `muscle`, `role` (`primary` or `secondary`), `updated_at` (key: `exercise_id` + `muscle`) |
 | `exercise_aliases` | `exercise_id`, `alias`, `updated_at` (key: `exercise_id` + `alias`; `alias` unique ignoring case) |
 | `sessions` | `id`, `client_id`, `date`, `status` (`draft` or `finished`), `started_at`, `finished_at`, `updated_at` |
-| `session_exercises` | `id`, `session_id`, `exercise_id`, `position`, `finished_at`, `updated_at` |
+| `session_exercises` | `id`, `session_id`, `exercise_id`, `position`, `finished_at`, `note` (GYM-155, nullable, at most 200 characters), `updated_at` |
 | `sets` | `id`, `session_exercise_id`, `set_no`, `weight_kg`, `reps`, `side`, `height_cm`, `speed_kmh`, `minutes`, `note`, `created_at`, `updated_at` |
 | `app_settings` | `key`, `value`, `updated_at`: app-wide settings, such as whether Welcome was answered (later the backup folder and the last export status) |
 
@@ -317,7 +319,7 @@ exercises ─────────────────────┘
 - **"Me":** at most one client has `is_self = 1`.
 - **No exercise category** (GYM-144, owner decision 2026-11-24): the hidden `category` column (GYM-99) was dropped in migration 0001; with 5 patterns it equalled the pattern.
 - **Exercise names:** English names and aliases are unique together, ignoring upper and lower case ("Dips" and "dips" are the same), because the CSV import, search and the duplicate check match by them. The check runs in JS, where Polish letters fold too; unique indexes on `lower(name_en)` and `lower(alias)` are the backstop. The old app names are aliases since GYM-149, so the legacy `sessions.csv` names still import.
-- **Backups and the schema:** migration 0001 (GYM-144) raised `SCHEMA_VERSION` to 2, so a backup made before it is refused, as intended; GYM-145 converts the owner's file once.
+- **Backups and the schema:** migration 0001 (GYM-144) raised `SCHEMA_VERSION` to 2, so a backup made before it is refused, as intended; GYM-145 converts the owner's file once. Migration 0002 (GYM-107, `is_favourite`) raised it to 3, and migration 0003 (GYM-155, `session_exercises.note`) to 4. Older backups stay refused (owner decision on GYM-131), so the owner makes a fresh backup after installing a build with a new schema.
 - **Measurements:** unique on (`client_id`, `type`, `date`). In the MVP `type` is always `weight` and `value` is in kg. Backlog item 14 adds new types (in cm) without a new table.
 - **Units:** weights in kg, heights and lengths in cm. There is no unit setting.
 - **Finished session:** a finished session counts as a gym visit. There is no separate visits table.
