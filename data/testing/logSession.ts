@@ -1,4 +1,6 @@
-import { sessionExercises, sessions, sets } from '../schema';
+import { sql } from 'drizzle-orm';
+
+import { sessions, sets } from '../schema';
 import type { Db } from '../types';
 
 let n = 0;
@@ -34,9 +36,12 @@ export function logSession(
       updatedAt: t,
     })
     .run();
-  db.insert(sessionExercises)
-    .values({ id: seId, sessionId: sid, exerciseId: o.exerciseId, position: 1, updatedAt: t })
-    .run();
+  // Plain SQL, not Drizzle: tests also log sessions on a phone at an older schema
+  // (createTestDbAt), where newer columns such as `note` (schema 4) don't exist yet.
+  db.run(
+    sql`INSERT INTO session_exercises (id, session_id, exercise_id, position, updated_at)
+        VALUES (${seId}, ${sid}, ${o.exerciseId}, 1, ${t})`,
+  );
   o.sets.forEach(([weightKg, reps], i) =>
     db
       .insert(sets)

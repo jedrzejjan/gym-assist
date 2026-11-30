@@ -169,6 +169,9 @@ export const sessionExercises = sqliteTable(
       .references(() => exercises.id),
     position: integer('position').notNull(),
     finishedAt: text('finished_at'),
+    // The trainer's note on this exercise in this session (GYM-155): trimmed, at most 200
+    // characters, NULL when blank.
+    note: text('note'),
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [

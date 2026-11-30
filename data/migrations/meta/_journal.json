@@ -22,6 +22,13 @@
       "when": 1796042446026,
       "tag": "0002_favourite_exercises",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1796056789033,
+      "tag": "0003_exercise_notes",
+      "breakpoints": true
     }
   ]
 }
