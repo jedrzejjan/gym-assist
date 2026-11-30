@@ -11,12 +11,14 @@ import { ListRow } from '../../ui/ListRow';
 import { Screen } from '../../ui/Screen';
 import { Text } from '../../ui/Text';
 import { sizes } from '../../ui/theme';
+import { useTapGuard } from '../../ui/useTapGuard';
 
 /** Boards `clients/list - only me` and `clients/list - empty` (spec section 5, Clients). */
 export default function Clients() {
   const clients = useLive((db) => listClients(db), []);
   const hasMe = clients.some((c) => c.isSelf);
   const others = clients.filter((c) => !c.isSelf).length;
+  const guard = useTapGuard(); // a quick double tap must not open the client twice (GYM-158)
 
   return (
     <Screen
@@ -40,7 +42,7 @@ export default function Clients() {
               ? `Last session: ${formatDayMonthYear(c.lastSessionDate)}`
               : 'No sessions yet'
           }
-          onPress={() => router.push(`/clients/${c.id}`)}
+          onPress={() => guard(() => router.push(`/clients/${c.id}`))}
         />
       ))}
       {others === 0 ? (
