@@ -30,6 +30,8 @@ export type ExerciseListItem = {
   importance: number;
   usesBodyweight: boolean;
   isCustom: boolean;
+  /** Starred by the trainer (GYM-107); the choose screens list these first. */
+  isFavourite: boolean;
   /** The alias a search matched, when neither the English nor the Polish name did. */
   matchedAlias: string | null;
 };
@@ -87,6 +89,7 @@ function listItem(r: Row, primary: Muscle[], matchedAlias: string | null): Exerc
     importance: r.importance,
     usesBodyweight: r.usesBodyweight,
     isCustom: r.isCustom,
+    isFavourite: r.isFavourite,
     matchedAlias,
   };
 }
@@ -162,6 +165,21 @@ export function countByPattern(db: DbOrTx): Record<Pattern, number> {
 }
 
 /** Every English name and alias: what the CSV import may refer to. */
+/**
+ * Stars or unstars an exercise (GYM-107) and bumps its `updated_at`. Call it inside one `mutate`
+ * from the screen, so the automatic backup runs.
+ */
+export function setFavourite(db: DbOrTx, id: string, favourite: boolean): void {
+  // The run() result is driver-specific (typed unknown), so returning() tells whether the row exists.
+  const updated = db
+    .update(exercises)
+    .set({ isFavourite: favourite, updatedAt: nowIso() })
+    .where(eq(exercises.id, id))
+    .returning({ id: exercises.id })
+    .all();
+  if (updated.length === 0) throw new Error(`No exercise ${id}`);
+}
+
 export function allExerciseNames(db: DbOrTx): string[] {
   return [
     ...db.select({ n: exercises.nameEn }).from(exercises).all(),

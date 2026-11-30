@@ -6,7 +6,7 @@
 import { sql } from 'drizzle-orm';
 
 import { createClient } from '../clients';
-import { countExercises } from '../exercises';
+import { countExercises, listExercises, setFavourite } from '../exercises';
 import { syncLibrary } from '../library';
 import { currentOneRepMax, setOneRepMax } from '../progress';
 import { SEED_EXERCISES, SEED_VERSION } from '../seed/exercises';
@@ -321,4 +321,20 @@ test('a fresh install gets the whole library and the version', () => {
     SEED_EXERCISES.reduce((n, e) => n + e.aliases.length, 0),
   );
   expect(getSetting(db, 'library.version')).toBe('2');
+});
+
+test('syncLibrary keeps favourites, on a later start and a later seed version (GYM-107)', () => {
+  const db = createTestDb();
+  syncLibrary(db, SEED_EXERCISES);
+  const id = listExercises(db, {}).find((e) => e.nameEn === 'Lateral Raise')!.id;
+  setFavourite(db, id, true);
+
+  syncLibrary(db, SEED_EXERCISES);
+  syncLibrary(
+    db,
+    [...SEED_EXERCISES, { ...SEED_EXERCISES[0], nameEn: 'Brand new lift', aliases: [] }],
+    3,
+  );
+
+  expect(listExercises(db, {}).find((e) => e.id === id)!.isFavourite).toBe(true);
 });
