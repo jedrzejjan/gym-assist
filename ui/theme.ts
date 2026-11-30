@@ -9,6 +9,7 @@ export const colors = {
   line: '#E2E8F0',
   onNavy: '#CBD5E1',
   warning: '#FEF3C7',
+  star: '#F59E0B', // the favourite ★ (GYM-107)
 };
 
 export const fonts = {

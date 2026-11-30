@@ -13,6 +13,10 @@ type Props = {
   disabled?: boolean;
   /** What a screen reader says instead of the title and subtitle. */
   accessibilityLabel?: string;
+  /** An orange ★ before the title: a favourite exercise (GYM-107). */
+  starred?: boolean;
+  /** A ⋮ button at the right end that opens the row's menu (GYM-107). */
+  onMore?: () => void;
 };
 
 export function ListRow({
@@ -22,22 +26,46 @@ export function ListRow({
   onPress,
   disabled = false,
   accessibilityLabel,
+  starred = false,
+  onMore,
 }: Props) {
-  return (
+  const label =
+    accessibilityLabel ??
+    (starred ? [`${title}, favourite`, subtitle].filter(Boolean).join(', ') : undefined);
+  const main = (
     <Pressable
       accessibilityRole={onPress || disabled ? 'button' : undefined}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={label}
       accessibilityState={disabled ? { disabled: true } : undefined}
       onPress={disabled ? undefined : onPress}
       disabled={disabled || !onPress}
-      style={styles.row}
+      style={onMore ? [styles.content, styles.withMore] : [styles.row, styles.content]}
     >
       <View style={styles.titleLine}>
+        {starred ? (
+          <Text style={styles.star} accessible={false}>
+            ★
+          </Text>
+        ) : null}
         <Text style={styles.title}>{title}</Text>
         {tag ? <Text style={styles.tag}>{tag}</Text> : null}
       </View>
       {subtitle ? <Text variant="small">{subtitle}</Text> : null}
     </Pressable>
+  );
+  if (!onMore) return main;
+  return (
+    <View style={[styles.row, styles.split]}>
+      {main}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`More for ${title}`}
+        onPress={onMore}
+        style={styles.more}
+      >
+        <Text style={styles.moreText}>⋮</Text>
+      </Pressable>
+    </View>
   );
 }
 
@@ -45,13 +73,23 @@ const styles = StyleSheet.create({
   row: {
     minHeight: 72,
     backgroundColor: colors.white,
-    paddingHorizontal: sizes.gutter,
-    justifyContent: 'center',
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },
-  titleLine: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontFamily: fonts.semibold, fontSize: sizes.body, color: colors.navy },
+  content: { paddingHorizontal: sizes.gutter, justifyContent: 'center' },
+  // The text stops before the ⋮ button, so a long name wraps instead of running under it.
+  withMore: { flex: 1, minHeight: 72, paddingRight: 0 },
+  split: { flexDirection: 'row', alignItems: 'stretch' },
+  more: {
+    width: sizes.minTap,
+    minHeight: sizes.minTap,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  moreText: { fontSize: 22, color: colors.slate },
+  titleLine: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
+  star: { fontSize: sizes.body, color: colors.star },
+  title: { fontFamily: fonts.semibold, fontSize: sizes.body, color: colors.navy, flexShrink: 1 },
   tag: {
     fontSize: sizes.small,
     color: colors.white,
