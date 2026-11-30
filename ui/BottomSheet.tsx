@@ -18,7 +18,7 @@ type Props = {
 export function BottomSheet({ visible, title, subtitle, actions, onClose }: Props) {
   if (!visible) return null;
   return (
-    <Modal transparent visible animationType="slide" onRequestClose={onClose}>
+    <Modal transparent visible animationType="slide" onRequestClose={onClose} testID="bottom-sheet">
       <View style={styles.fill}>
         <Pressable
           style={styles.scrim}

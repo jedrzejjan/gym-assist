@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import { listExercises } from '../../../../data/exercises';
+import { type ExerciseListItem, listExercises, setFavourite } from '../../../../data/exercises';
 import { mutate, useDb, useLive } from '../../../../data/live';
 import { addExerciseToSession, sessionWriteOptions } from '../../../../data/sessions';
 import {
@@ -13,13 +13,15 @@ import {
   type Subcategory,
   subcategoryName,
 } from '../../../../domain/catalogue';
+import { type ChooseRow, favouritesFirst } from '../../../../domain/favourites';
 import { AppBar } from '../../../../ui/AppBar';
+import { BottomSheet } from '../../../../ui/BottomSheet';
 import { Chips } from '../../../../ui/Chips';
 import { ListRow } from '../../../../ui/ListRow';
 import { Screen } from '../../../../ui/Screen';
 import { SearchField } from '../../../../ui/SearchField';
 import { Text } from '../../../../ui/Text';
-import { sizes } from '../../../../ui/theme';
+import { colors, fonts, sizes } from '../../../../ui/theme';
 
 type Chip = Subcategory | 'other';
 
@@ -47,6 +49,9 @@ export default function PatternExercises() {
     [pattern, chip, search],
   );
   const choosing = useRef(false); // a double tap must not add the exercise twice
+  const rows = favouritesFirst(exercises, 'single');
+  // The exercise whose ⋮ sheet is open (GYM-107).
+  const [sheetFor, setSheetFor] = useState<ExerciseListItem | null>(null);
 
   const choose = (exerciseId: string) => {
     if (choosing.current) return;
@@ -66,6 +71,34 @@ export default function PatternExercises() {
     router.dismissTo(`/session/${id}`);
     router.push(`/session/${id}/exercise/${seId}`);
   };
+
+  const e = sheetFor;
+  const sheetActions = e
+    ? [
+        {
+          label: 'Add to session',
+          onPress: () => {
+            setSheetFor(null);
+            choose(e.id);
+          },
+        },
+        {
+          label: 'View details',
+          onPress: () => {
+            setSheetFor(null);
+            router.push(`/library/${e.id}`);
+          },
+        },
+        {
+          label: e.isFavourite ? 'Remove from favourites' : 'Add to favourites',
+          icon: e.isFavourite ? ('★' as const) : ('☆' as const),
+          onPress: () => {
+            setSheetFor(null);
+            mutate(db, (tx) => setFavourite(tx, e.id, !e.isFavourite));
+          },
+        },
+      ]
+    : [];
 
   return (
     <Screen
@@ -94,13 +127,27 @@ export default function PatternExercises() {
         ) : null}
       </View>
       <FlatList
-        data={exercises}
-        keyExtractor={(e) => e.id}
+        data={rows}
+        keyExtractor={(r: ChooseRow<ExerciseListItem>) =>
+          r.kind === 'header' ? `header:${r.label}` : r.item.id
+        }
         keyboardShouldPersistTaps="handled"
         initialNumToRender={12}
-        renderItem={({ item: e }) => (
-          <ListRow title={e.nameEn} subtitle={chooseRowText(e)} onPress={() => choose(e.id)} />
-        )}
+        renderItem={({ item: r }) =>
+          r.kind === 'header' ? (
+            <Text style={styles.header} accessibilityRole="header">
+              {r.label}
+            </Text>
+          ) : (
+            <ListRow
+              title={r.item.nameEn}
+              subtitle={chooseRowText(r.item)}
+              starred={r.item.isFavourite}
+              onPress={() => choose(r.item.id)}
+              onMore={() => setSheetFor(r.item)}
+            />
+          )
+        }
         ListEmptyComponent={
           <View style={styles.empty}>
             <Text variant="small">
@@ -111,11 +158,26 @@ export default function PatternExercises() {
           </View>
         }
       />
+      <BottomSheet
+        visible={sheetFor !== null}
+        title={sheetFor?.nameEn ?? ''}
+        subtitle={sheetFor?.namePl}
+        actions={sheetActions}
+        onClose={() => setSheetFor(null)}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  header: {
+    fontFamily: fonts.semibold,
+    fontSize: sizes.small,
+    color: colors.slate,
+    paddingHorizontal: sizes.gutter,
+    paddingTop: 12,
+    paddingBottom: 8,
+  },
   controls: { padding: sizes.gutter, gap: 12 },
   empty: { padding: sizes.gutter },
 });
