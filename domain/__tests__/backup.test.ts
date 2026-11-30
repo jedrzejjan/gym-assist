@@ -36,6 +36,15 @@ describe('readBackup', () => {
       ...o,
     });
 
+  test('a schema-2 backup is refused as older by schema 3 (GYM-107)', () => {
+    const r = readBackup(good({ schemaVersion: 2 }), 3, TABLES);
+    expect(r).toEqual({
+      ok: false,
+      message:
+        "This backup is from an older version of the app (schema 2; this app uses 3). Restoring older backups isn't possible yet.",
+    });
+  });
+
   test('a backup from this app and schema is accepted', () => {
     const r = readBackup(good(), 1, TABLES);
     expect(r.ok && r.file.tables.sessions).toEqual([{ id: 's1', date: '2026-11-09' }]);

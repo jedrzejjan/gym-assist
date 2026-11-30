@@ -11,7 +11,10 @@ import {
   getExercise,
   listExercises,
   type NewExercise,
+  setFavourite,
 } from '../exercises';
+import { exercises } from '../schema';
+import { eq } from 'drizzle-orm';
 import { createTestDb } from '../testing/testDb';
 import { exerciseId, seededTestDb } from '../testing/library';
 
@@ -193,4 +196,34 @@ test('addCustomExercise refuses what the form never allows', () => {
   ).toThrow();
   const id = addCustomExercise(db, { ...dips, namePl: '  ' });
   expect(getExercise(db, id)!.namePl).toBeNull();
+});
+
+// Favourites (GYM-107)
+const updatedAt = (db: ReturnType<typeof library>, id: string) =>
+  db.select({ u: exercises.updatedAt }).from(exercises).where(eq(exercises.id, id)).get()!.u;
+
+test('setFavourite stars and unstars an exercise and bumps updated_at', () => {
+  const db = library();
+  const id = exerciseId(db, 'Lateral Raise');
+  const before = updatedAt(db, id);
+  expect(listExercises(db, {}).find((e) => e.id === id)!.isFavourite).toBe(false);
+
+  setFavourite(db, id, true);
+  expect(listExercises(db, {}).find((e) => e.id === id)!.isFavourite).toBe(true);
+  expect(updatedAt(db, id) > before).toBe(true);
+
+  setFavourite(db, id, false);
+  expect(listExercises(db, {}).find((e) => e.id === id)!.isFavourite).toBe(false);
+});
+
+test('setFavourite on an unknown id throws', () => {
+  const db = library();
+  expect(() => setFavourite(db, 'nope', true)).toThrow('No exercise nope');
+});
+
+test('listExercises order is unchanged by favourites', () => {
+  const db = library();
+  const before = listExercises(db, { pattern: 'Push' }).map((e) => e.id);
+  setFavourite(db, exerciseId(db, 'Lateral Raise'), true);
+  expect(listExercises(db, { pattern: 'Push' }).map((e) => e.id)).toEqual(before);
 });

@@ -191,7 +191,7 @@ test('exercises carry the v2 properties; category is gone (GYM-144)', () => {
   );
   expect(cols).not.toContain('category');
   expect(columns(db, 'exercise_muscles')).toContain('role');
-  expect(SCHEMA_VERSION).toBe(2);
+  expect(SCHEMA_VERSION).toBe(3);
 });
 
 test('a cardio exercise has no pattern; defaults: bilateral, importance 1, primary muscle', () => {
@@ -255,4 +255,26 @@ test('migration 0001 keeps a v1 exercise, its id and its sets', () => {
   expect(count(db, 'sets')).toBe(1);
   expect(sqlite.pragma('foreign_key_check')).toEqual([]);
   expect(db.get<{ foreign_keys: number }>(sql`PRAGMA foreign_keys`)!.foreign_keys).toBe(1);
+});
+
+test('migration 0002 keeps every exercise and its sets, not favourite (GYM-107)', () => {
+  const { db, sqlite, migrateRest } = createTestDbAt(2);
+  addClient(db, 'c1');
+  addExercise(db, 'e1', 'Overhead Press');
+  addSession(db, 's1', 'c1', 'finished');
+  db.run(
+    sql`INSERT INTO session_exercises (id, session_id, exercise_id, position, updated_at)
+        VALUES ('se1', 's1', 'e1', 1, ${NOW})`,
+  );
+  db.run(
+    sql`INSERT INTO sets (id, session_exercise_id, set_no, weight_kg, reps, created_at, updated_at)
+        VALUES ('x1', 'se1', 1, 40, 8, ${NOW}, ${NOW})`,
+  );
+
+  migrateRest();
+
+  const row = db.get<Record<string, unknown>>(sql`SELECT * FROM exercises WHERE id = 'e1'`)!;
+  expect(row).toMatchObject({ id: 'e1', name_en: 'Overhead Press', is_favourite: 0 });
+  expect(count(db, 'sets')).toBe(1);
+  expect(sqlite.pragma('foreign_key_check')).toEqual([]);
 });
