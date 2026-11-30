@@ -1,10 +1,12 @@
 /**
  * @jest-environment node
  */
+import { eq } from 'drizzle-orm';
+
 import { createClient } from '../clients';
 import { listExercises } from '../exercises';
 import { currentOneRepMax } from '../progress';
-import { oneRepMaxes } from '../schema';
+import { oneRepMaxes, sessionExercises, sessions } from '../schema';
 import {
   addExerciseToSession,
   addSet,
@@ -28,10 +30,14 @@ import {
   getSession,
   lastTimeSets,
   listSessionExercises,
+  setExerciseNote,
   startSession,
 } from '../sessions';
 import { logSession } from '../testing/logSession';
 import { exerciseId, seededTestDb } from '../testing/library';
+import type { Db } from '../types';
+
+const OLD = '2026-01-01T00:00:00.000Z';
 
 function setup() {
   const db = seededTestDb();
@@ -467,5 +473,100 @@ describe('editing a finished session (GYM-102)', () => {
     expect(getSession(db, sid)!.status).toBe('finished');
     expect(getSessionExercise(db, se)!.finishedAt).not.toBeNull();
     expect(getDraft(db)).toBeNull();
+  });
+});
+
+describe('exercise notes (GYM-155)', () => {
+  const seRow = (db: Db, id: string) =>
+    db.select().from(sessionExercises).where(eq(sessionExercises.id, id)).get()!;
+  const sessionRow = (db: Db, id: string) =>
+    db.select().from(sessions).where(eq(sessions.id, id)).get()!;
+
+  test('setExerciseNote saves the cleaned note and touches the session, not finished_at', () => {
+    const { db, anna, squat } = setup();
+    const sid = startSession(db, anna, '2026-11-10');
+    const se = addExerciseToSession(db, sid, squat);
+    finishExercise(db, se);
+    const finishedAt = seRow(db, se).finishedAt;
+    db.update(sessionExercises).set({ updatedAt: OLD }).where(eq(sessionExercises.id, se)).run();
+    db.update(sessions).set({ updatedAt: OLD }).where(eq(sessions.id, sid)).run();
+
+    setExerciseNote(db, se, '  knee pain on the last set ');
+
+    const row = seRow(db, se);
+    expect(row.note).toBe('knee pain on the last set');
+    expect(row.finishedAt).toBe(finishedAt);
+    expect(row.updatedAt).not.toBe(OLD);
+    expect(sessionRow(db, sid).updatedAt).not.toBe(OLD);
+  });
+
+  test('a blank note is saved as null', () => {
+    const { db, anna, squat } = setup();
+    const se = addExerciseToSession(db, startSession(db, anna, '2026-11-10'), squat);
+    setExerciseNote(db, se, 'narrow grip');
+    setExerciseNote(db, se, '   ');
+    expect(seRow(db, se).note).toBeNull();
+  });
+
+  test('setExerciseNote on an unknown session exercise throws', () => {
+    const { db } = setup();
+    expect(() => setExerciseNote(db, 'nope', 'x')).toThrow('Session exercise not found');
+  });
+
+  test("exerciseScreenData returns the note and last time's note with its date", () => {
+    const { db, anna, squat } = setup();
+    const older = logSession(db, {
+      clientId: anna,
+      date: '2026-11-01',
+      exerciseId: squat,
+      sets: [[70, 5]],
+    });
+    setExerciseNote(db, listSessionExercises(db, older)[0].id, 'narrow grip');
+    const se = addExerciseToSession(db, startSession(db, anna, '2026-11-10'), squat);
+    setExerciseNote(db, se, 'felt strong');
+
+    const d = exerciseScreenData(db, se)!;
+    expect(d.note).toBe('felt strong');
+    expect(d.lastTimeNote).toEqual({ note: 'narrow grip', date: '2026-11-01' });
+  });
+
+  test("last time's note comes from the same session as the sets, also when editing", () => {
+    const { db, anna, squat } = setup();
+    const nov1 = logSession(db, {
+      clientId: anna,
+      date: '2026-11-01',
+      exerciseId: squat,
+      sets: [[70, 5]],
+    });
+    const nov5 = logSession(db, {
+      clientId: anna,
+      date: '2026-11-05',
+      exerciseId: squat,
+      sets: [[80, 5]],
+    });
+    setExerciseNote(db, listSessionExercises(db, nov1)[0].id, 'from 1 Nov');
+    const [se5] = listSessionExercises(db, nov5);
+    setExerciseNote(db, se5.id, 'from 5 Nov');
+
+    // a new draft sees 5 Nov
+    const draft = addExerciseToSession(db, startSession(db, anna, '2026-11-10'), squat);
+    expect(exerciseScreenData(db, draft)!.lastTimeNote).toEqual({
+      note: 'from 5 Nov',
+      date: '2026-11-05',
+    });
+    // editing 5 Nov sees 1 Nov, like its Last time sets
+    const d = exerciseScreenData(db, se5.id)!;
+    expect(d.lastTime).toEqual([{ weightKg: 70, reps: 5 }]);
+    expect(d.lastTimeNote).toEqual({ note: 'from 1 Nov', date: '2026-11-01' });
+  });
+
+  test('lastTimeNote is null when last time had no note', () => {
+    const { db, anna, squat } = setup();
+    logSession(db, { clientId: anna, date: '2026-11-01', exerciseId: squat, sets: [[70, 5]] });
+    const se = addExerciseToSession(db, startSession(db, anna, '2026-11-10'), squat);
+    const d = exerciseScreenData(db, se)!;
+    expect(d.lastTime).toEqual([{ weightKg: 70, reps: 5 }]);
+    expect(d.lastTimeNote).toBeNull();
+    expect(d.note).toBeNull();
   });
 });

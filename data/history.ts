@@ -45,6 +45,8 @@ export type SessionSummary = {
     namePl: string | null;
     usesBodyweight: boolean;
     sets: SetValue[];
+    /** The trainer's note on this exercise (GYM-155), or null. */
+    note: string | null;
   }[];
 };
 
@@ -62,6 +64,7 @@ export function sessionSummary(db: DbOrTx, sessionId: string): SessionSummary | 
       namePl: e.namePl,
       usesBodyweight: e.usesBodyweight,
       sets: listSets(db, e.id).map(({ weightKg, reps }) => ({ weightKg, reps })),
+      note: e.note,
     })),
   };
 }

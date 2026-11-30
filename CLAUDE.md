@@ -40,7 +40,7 @@ The full design is in `docs/superpowers/specs/2026-10-28-gym-assist-app-design.m
 3. **Backlog after the MVP.** **Terraform for the GitHub repo comes first** (`terraform import`, with state kept out of git). **Planning a session in advance comes second** (GYM-55).
 4. **Play Store:** privacy policy, GDPR, AAB build, testing tracks.
 
-Things the user moved to the backlog stay out of the MVP: editing and deleting custom exercises, extra set properties (box height, cardio, notes), the left/right side, the server, session and month planning, the intake questionnaire, and body measurements other than weight.
+Things the user moved to the backlog stay out of the MVP: editing and deleting custom exercises, extra set properties (box height, cardio, set notes; a note per exercise in a session was built in GYM-155), the left/right side, the server, session and month planning, the intake questionnaire, and body measurements other than weight.
 
 ## Tools
 

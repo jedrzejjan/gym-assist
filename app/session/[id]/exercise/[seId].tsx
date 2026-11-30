@@ -9,10 +9,12 @@ import {
   exerciseScreenData,
   type ExerciseScreenData,
   finishExercise,
+  setExerciseNote,
   type SetRow,
   updateSet,
 } from '../../../../data/sessions';
-import { formatDayMonth, todayLocal } from '../../../../domain/dates';
+import { formatDayMonth, formatDayMonthYear, todayLocal } from '../../../../domain/dates';
+import { NOTE_MAX } from '../../../../domain/notes';
 import { addedLoadFromPercent, percentToKg } from '../../../../domain/progress';
 import {
   formatKg,
@@ -24,6 +26,9 @@ import {
 import { AppBar } from '../../../../ui/AppBar';
 import { Button } from '../../../../ui/Button';
 import { Chips } from '../../../../ui/Chips';
+import { Dialog } from '../../../../ui/Dialog';
+import { NoteField } from '../../../../ui/NoteField';
+import { NoteIcon } from '../../../../ui/NoteIcon';
 import { Screen } from '../../../../ui/Screen';
 import { Text } from '../../../../ui/Text';
 import { NumberField, TextField } from '../../../../ui/TextField';
@@ -63,6 +68,10 @@ function ExerciseForm({ seId, data }: { seId: string; data: ExerciseScreenData }
   const [weightText, setWeightText] = useState('');
   const [repsText, setRepsText] = useState('');
   const [editing, setEditing] = useState<SetRow | null>(null);
+  // The box keeps its own text: each change is saved at once, and the page re-reads the data,
+  // which would otherwise move the cursor or drop a trailing space (GYM-155).
+  const [noteText, setNoteText] = useState(() => data.note ?? '');
+  const [showLastNote, setShowLastNote] = useState(false);
   const leaving = useRef(false);
   // Sets in a draft don't trigger the automatic export; edits to a finished session do (GYM-26).
   const writeOpts = { export: data.sessionFinished };
@@ -84,6 +93,11 @@ function ExerciseForm({ seId, data }: { seId: string; data: ExerciseScreenData }
   const values = () => ({ weightKg: kg, reps: reps as number | null });
 
   const weightLabel = percentMode ? '% of 1RM' : bw ? 'Added (kg)' : 'Weight (kg)';
+
+  const changeNote = (text: string) => {
+    setNoteText(text);
+    mutate(db, (tx) => setExerciseNote(tx, seId, text), writeOpts);
+  };
 
   const add = () => {
     if (!valid) return;
@@ -174,7 +188,19 @@ function ExerciseForm({ seId, data }: { seId: string; data: ExerciseScreenData }
       <View style={styles.head}>
         <Text style={styles.name}>{exercise.nameEn}</Text>
         {exercise.namePl ? <Text variant="small">{exercise.namePl}</Text> : null}
-        <Text style={styles.last}>{formatLastTime(data.lastTime, bw)}</Text>
+        <View style={styles.last}>
+          <Text style={styles.lastText}>{formatLastTime(data.lastTime, bw)}</Text>
+          {data.lastTimeNote ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Note from last time"
+              onPress={() => setShowLastNote(true)}
+              hitSlop={14}
+            >
+              <NoteIcon />
+            </Pressable>
+          ) : null}
+        </View>
       </View>
 
       {data.sets.length === 0 ? (
@@ -200,6 +226,10 @@ function ExerciseForm({ seId, data }: { seId: string; data: ExerciseScreenData }
           );
         })
       )}
+
+      <View style={styles.note}>
+        <NoteField value={noteText} onChangeText={changeNote} max={NOTE_MAX} />
+      </View>
 
       <View style={styles.form}>
         {editing ? <Text variant="title">{`Edit set ${editing.setNo}`}</Text> : null}
@@ -250,6 +280,17 @@ function ExerciseForm({ seId, data }: { seId: string; data: ExerciseScreenData }
           </Text>
         ) : null}
       </View>
+      {data.lastTimeNote ? (
+        <Dialog
+          visible={showLastNote}
+          title="Note from last time"
+          message={formatDayMonthYear(data.lastTimeNote.date)}
+          onCancel={() => setShowLastNote(false)}
+          actions={[{ label: 'Close', onPress: () => setShowLastNote(false), strong: true }]}
+        >
+          <Text>{data.lastTimeNote.note}</Text>
+        </Dialog>
+      ) : null}
     </Screen>
   );
 }
@@ -262,9 +303,12 @@ const styles = StyleSheet.create({
     padding: 12,
     backgroundColor: colors.white,
     borderRadius: 12,
-    color: colors.slate,
-    fontSize: sizes.small,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
+  lastText: { flexShrink: 1, color: colors.slate, fontSize: sizes.small },
+  note: { paddingHorizontal: sizes.gutter, paddingTop: sizes.gutter },
   pad: { paddingHorizontal: sizes.gutter },
   row: {
     minHeight: sizes.minTap,

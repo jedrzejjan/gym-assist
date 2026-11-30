@@ -36,7 +36,7 @@ test('exportAll has every schema table and the schemaVersion from the journal', 
   expect(Object.keys(file.tables).sort()).toEqual(schemaTables);
   expect(file.tables.exercises).toHaveLength(831);
   expect(file.tables.exercise_aliases).not.toHaveLength(0);
-  expect(SCHEMA_VERSION).toBe(3);
+  expect(SCHEMA_VERSION).toBe(4);
   expect(file.tables.clients).toEqual([expect.objectContaining({ firstName: 'Anna' })]);
   expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
 });
@@ -95,4 +95,40 @@ test('a backup carries is_favourite (GYM-107)', () => {
     (r) => r.id === first.id,
   );
   expect(row?.isFavourite).toBe(true);
+});
+
+test('a backup carries the exercise note (GYM-155)', () => {
+  const db = seededTestDb();
+  const clientId = createClient(db, {
+    firstName: 'Anna',
+    weightKg: 63.5,
+    weightDate: '2026-10-01',
+  });
+  const [ex] = db.select().from(schema.exercises).all();
+  const now = '2026-11-30T10:00:00.000Z';
+  db.insert(schema.sessions)
+    .values({
+      id: 's1',
+      clientId,
+      date: '2026-11-30',
+      status: 'finished',
+      startedAt: now,
+      finishedAt: now,
+      updatedAt: now,
+    })
+    .run();
+  db.insert(schema.sessionExercises)
+    .values({
+      id: 'se1',
+      sessionId: 's1',
+      exerciseId: ex.id,
+      position: 1,
+      note: 'narrow grip',
+      updatedAt: now,
+    })
+    .run();
+  const file = exportAll(db);
+  expect(file.tables.session_exercises).toEqual([
+    expect.objectContaining({ id: 'se1', note: 'narrow grip' }),
+  ]);
 });

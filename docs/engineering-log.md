@@ -12,6 +12,13 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-11-30: A note per exercise, not per set, and it never reopens an exercise (GYM-155)
+- **Decision (owner):** one note per exercise in a session (`session_exercises.note`, migration 0003, schema 4), up to 200 characters. On the summary the note shows in full under the sets, next to a notepad icon; on the next session's "Last time" line only the icon shows, and a tap opens the note in a pop-up. `sets.note` stays as it was (imported history only, no UI); set notes stay in the backlog.
+- **Developer calls:** writing a note doesn't reopen a finished exercise (a remark after "Finish exercise" isn't more training), unlike a set change in a draft. Last time's note comes from the same query as the Last time sets (`latestEntry`), so the two can't come from different sessions. The icon is drawn with Views, so no icon library was added.
+- **Typing and saving:** the note is saved on every change. The box keeps its own text, because the live query re-renders the page after each write and would otherwise drop a trailing space or move the cursor.
+- **Trade-off, as with GYM-107:** schema-3 backups are refused after the update (GYM-131 was closed "never needed"). The owner makes a fresh backup after installing.
+- **What the checks caught:** the library tests write sessions into an old-schema test phone through a Drizzle helper. Drizzle now named the new `note` column there, so `data/testing/logSession.ts` writes that row in plain SQL. A Penpot slip while drawing: the first icon landed inside the `clients / list` app bar (a kit component copy), where it could only be hidden, not deleted.
+
 ### 2026-11-30: Modify exercise copies everything, and the sheet is shared (GYM-157)
 - **Decision (owner):** a modified copy takes all the original's properties, including the ones the form never asked for. So the form, only when modifying, shows Secondary muscles and Level, and the mechanic is copied silently. The plain Add exercise form is unchanged.
 - **Shared sheet:** the GYM-107 review found the sheet's actions copied into both choose screens. Before adding "Modify exercise", they moved into `ui/ExerciseSheet`, so the two screens can't drift apart.

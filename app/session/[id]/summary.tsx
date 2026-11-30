@@ -10,6 +10,7 @@ import { formatSet } from '../../../domain/sets';
 import { AppBar } from '../../../ui/AppBar';
 import { Button } from '../../../ui/Button';
 import { Dialog } from '../../../ui/Dialog';
+import { NoteIcon } from '../../../ui/NoteIcon';
 import { Screen } from '../../../ui/Screen';
 import { Text } from '../../../ui/Text';
 import { colors, fonts, sizes } from '../../../ui/theme';
@@ -58,13 +59,21 @@ export default function SessionSummary() {
       <View style={styles.list}>
         {summary.exercises.map((e) => (
           <View key={e.id} style={styles.card}>
-            <Text style={styles.name}>{e.nameEn}</Text>
+            <View style={styles.nameRow}>
+              <Text style={styles.name}>{e.nameEn}</Text>
+              {e.note ? <NoteIcon label="Note" /> : null}
+            </View>
             {e.namePl ? <Text variant="small">{e.namePl}</Text> : null}
             <Text style={styles.sets}>
               {e.sets.length > 0
                 ? e.sets.map((s) => formatSet(s, e.usesBodyweight)).join(' · ')
                 : '-'}
             </Text>
+            {e.note ? (
+              <Text variant="small" style={styles.note}>
+                {e.note}
+              </Text>
+            ) : null}
           </View>
         ))}
         {finished ? <Text variant="small">Read-only. Tap Edit to change this session.</Text> : null}
@@ -89,6 +98,8 @@ const styles = StyleSheet.create({
     padding: sizes.gutter,
     gap: 2,
   },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  note: { marginTop: 8 },
   name: { fontFamily: fonts.semibold, fontSize: sizes.body, color: colors.navy },
   sets: { marginTop: 8, color: colors.slate },
 });

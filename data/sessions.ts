@@ -4,6 +4,7 @@ import { and, asc, count, desc, eq, inArray, isNull, lt, max, ne, or, sql } from
 
 import { fullName } from '../domain/clients';
 import { isValidDate } from '../domain/dates';
+import { cleanNote } from '../domain/notes';
 import { bodyWeightOn } from '../domain/bodyweight';
 import { nextSetNo, type SetValue } from '../domain/sets';
 import { listWeights } from './measurements';
@@ -59,6 +60,8 @@ export type SessionExerciseItem = {
   namePl: string | null;
   usesBodyweight: boolean;
   finishedAt: string | null;
+  /** The trainer's note on this exercise (GYM-155), or null. */
+  note: string | null;
   setCount: number;
 };
 
@@ -141,6 +144,7 @@ const itemColumns = {
   namePl: exercises.namePl,
   usesBodyweight: exercises.usesBodyweight,
   finishedAt: sessionExercises.finishedAt,
+  note: sessionExercises.note,
   // Explicit table names: Drizzle renders a column inside sql`` without its table.
   setCount: sql<number>`(select count(*) from "sets" where "sets"."session_exercise_id" = "session_exercises"."id")`,
 };
@@ -181,35 +185,55 @@ export function lastTimeSets(
   exerciseId: string,
   opts: { before?: Before } = {},
 ): SetValue[] | null {
-  const { before } = opts;
-  const latest = db
-    .select({ id: sessionExercises.id })
-    .from(sessionExercises)
-    .innerJoin(sessions, eq(sessions.id, sessionExercises.sessionId))
-    .where(
-      and(
-        eq(sessions.clientId, clientId),
-        eq(sessions.status, 'finished'),
-        eq(sessionExercises.exerciseId, exerciseId),
-        before ? ne(sessions.id, before.sessionId) : undefined,
-        before
-          ? or(
-              lt(sessions.date, before.date),
-              and(eq(sessions.date, before.date), lt(sessions.finishedAt, before.finishedAt ?? '')),
-            )
-          : undefined,
-      ),
-    )
-    .orderBy(desc(sessions.date), desc(sessions.finishedAt), asc(sessionExercises.position))
-    .limit(1)
-    .get();
-  if (!latest) return null;
+  const latest = latestEntry(db, clientId, exerciseId, opts.before);
+  return latest ? setValuesOf(db, latest.id) : null;
+}
+
+function setValuesOf(db: DbOrTx, sessionExerciseId: string): SetValue[] {
   return db
     .select({ weightKg: sets.weightKg, reps: sets.reps })
     .from(sets)
-    .where(eq(sets.sessionExerciseId, latest.id))
+    .where(eq(sets.sessionExerciseId, sessionExerciseId))
     .orderBy(asc(sets.setNo))
     .all();
+}
+
+/**
+ * The client's latest finished session exercise for this exercise, by the rules of
+ * lastTimeSets. "Last time" sets and last time's note both come from it, so they always match.
+ */
+function latestEntry(
+  db: DbOrTx,
+  clientId: string,
+  exerciseId: string,
+  before: Before | undefined,
+): { id: string; date: string; note: string | null } | null {
+  return (
+    db
+      .select({ id: sessionExercises.id, date: sessions.date, note: sessionExercises.note })
+      .from(sessionExercises)
+      .innerJoin(sessions, eq(sessions.id, sessionExercises.sessionId))
+      .where(
+        and(
+          eq(sessions.clientId, clientId),
+          eq(sessions.status, 'finished'),
+          eq(sessionExercises.exerciseId, exerciseId),
+          before ? ne(sessions.id, before.sessionId) : undefined,
+          before
+            ? or(
+                lt(sessions.date, before.date),
+                and(
+                  eq(sessions.date, before.date),
+                  lt(sessions.finishedAt, before.finishedAt ?? ''),
+                ),
+              )
+            : undefined,
+        ),
+      )
+      .orderBy(desc(sessions.date), desc(sessions.finishedAt), asc(sessionExercises.position))
+      .limit(1)
+      .get() ?? null
+  );
 }
 
 export type SetRow = { id: string; setNo: number; weightKg: number | null; reps: number | null };
@@ -311,6 +335,26 @@ export function reopenExercise(db: DbOrTx, sessionExerciseId: string): void {
     .run();
 }
 
+/**
+ * Saves the trainer's note on this exercise (GYM-155): trimmed, at most NOTE_MAX characters,
+ * NULL when blank. It touches the session like a set does, but never reopens a finished
+ * exercise: a remark written after "Finish exercise" isn't more training.
+ */
+export function setExerciseNote(db: DbOrTx, sessionExerciseId: string, text: string): void {
+  const se = db
+    .select({ sessionId: sessionExercises.sessionId })
+    .from(sessionExercises)
+    .where(eq(sessionExercises.id, sessionExerciseId))
+    .get();
+  if (!se) throw new Error('Session exercise not found');
+  const now = nowIso();
+  db.update(sessionExercises)
+    .set({ note: cleanNote(text), updatedAt: now })
+    .where(eq(sessionExercises.id, sessionExerciseId))
+    .run();
+  db.update(sessions).set({ updatedAt: now }).where(eq(sessions.id, se.sessionId)).run();
+}
+
 export type ExerciseScreenData = {
   sessionId: string;
   clientId: string;
@@ -324,6 +368,10 @@ export type ExerciseScreenData = {
   /** The client's body weight on the session date. */
   bodyWeight: { valueKg: number; date: string } | null;
   lastTime: SetValue[] | null;
+  /** This exercise's note in this session (GYM-155). */
+  note: string | null;
+  /** The note from the session "Last time" comes from, with that session's date. */
+  lastTimeNote: { note: string; date: string } | null;
 };
 
 /** Everything the exercise screen shows, in one read. */
@@ -339,6 +387,7 @@ export function exerciseScreenData(
     session.status === 'finished'
       ? { sessionId: session.id, date: session.date, finishedAt: finishedAtOf(db, session.id) }
       : undefined;
+  const latest = latestEntry(db, session.clientId, item.exerciseId, before);
   return {
     sessionId: session.id,
     clientId: session.clientId,
@@ -354,7 +403,9 @@ export function exerciseScreenData(
     sets: listSets(db, sessionExerciseId),
     oneRepMax: currentOneRepMax(db, session.clientId, item.exerciseId),
     bodyWeight: bodyWeightOn(listWeights(db, session.clientId), session.date),
-    lastTime: lastTimeSets(db, session.clientId, item.exerciseId, { before }),
+    lastTime: latest ? setValuesOf(db, latest.id) : null,
+    note: item.note,
+    lastTimeNote: latest?.note ? { note: latest.note, date: latest.date } : null,
   };
 }
 
