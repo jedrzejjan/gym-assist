@@ -1,6 +1,7 @@
 /**
  * @jest-environment node
  */
+import { eq } from 'drizzle-orm';
 import { getTableConfig, SQLiteTable } from 'drizzle-orm/sqlite-core';
 
 import { BACKUP_TABLES, exportAll, SCHEMA_VERSION } from '../backup';
@@ -35,7 +36,7 @@ test('exportAll has every schema table and the schemaVersion from the journal', 
   expect(Object.keys(file.tables).sort()).toEqual(schemaTables);
   expect(file.tables.exercises).toHaveLength(831);
   expect(file.tables.exercise_aliases).not.toHaveLength(0);
-  expect(SCHEMA_VERSION).toBe(2);
+  expect(SCHEMA_VERSION).toBe(3);
   expect(file.tables.clients).toEqual([expect.objectContaining({ firstName: 'Anna' })]);
   expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
 });
@@ -80,4 +81,18 @@ test('a failed write tells no listener', () => {
   ).toThrow('boom');
   stop();
   expect(seen).toEqual([]);
+});
+
+test('a backup carries is_favourite (GYM-107)', () => {
+  const db = seededTestDb();
+  const [first] = db.select().from(schema.exercises).all();
+  db.update(schema.exercises)
+    .set({ isFavourite: true })
+    .where(eq(schema.exercises.id, first.id))
+    .run();
+  const file = exportAll(db);
+  const row = (file.tables.exercises as { id: string; isFavourite: boolean }[]).find(
+    (r) => r.id === first.id,
+  );
+  expect(row?.isFavourite).toBe(true);
 });
