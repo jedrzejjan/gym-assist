@@ -21,7 +21,7 @@
 - **Backups:**
   - schema-4 backups carry `note`.
   - A schema-3 backup is refused as "older" by schema 4. This is the owner's GYM-131 decision ("It will never be needed"), the same as with GYM-107.
-  - **Before installing this build, the owner must make a fresh backup:** the phone's own data migrates on its own, but schema-3 backup files will no longer restore.
+  - **After installing this build, the owner makes a fresh backup:** the phone's own data migrates on its own, but schema-3 backup files (made before the install) will no longer restore.
 - **Note rules:**
   - at most 200 characters (`NOTE_MAX = 200`);
   - saved trimmed, and blank becomes `NULL`;
