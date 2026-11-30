@@ -12,6 +12,12 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-11-30: Modify exercise copies everything, and the sheet is shared (GYM-157)
+- **Decision (owner):** a modified copy takes all the original's properties, including the ones the form never asked for. So the form, only when modifying, shows Secondary muscles and Level, and the mechanic is copied silently. The plain Add exercise form is unchanged.
+- **Shared sheet:** the GYM-107 review found the sheet's actions copied into both choose screens. Before adding "Modify exercise", they moved into `ui/ExerciseSheet`, so the two screens can't drift apart.
+- **Data guard:** `exercise_muscles` is keyed by exercise and muscle, so a muscle in both roles would crash the save. The form doesn't offer primary muscles as secondary, and `addCustomExercise` drops any overlap.
+- **Navigation:** after saving with a session, the form goes back to the session page and then opens the exercise (`dismissTo` + `push`, as the choose screens do), so Back works from either entry point.
+
 ### 2026-11-30: Favourites are a column, and older backups stay refused (GYM-107)
 - **Decision (owner):** a starred exercise is `exercises.is_favourite`, added by migration 0002 (schema 3). The migration only adds the column, so an update keeps every row and its history; `syncLibrary` never touches the flag; backups carry it because they export whole tables.
 - **Trade-off accepted by the owner:** backups made before the update (schema 2) are refused on restore, because restoring older schemas (GYM-131) was never built. Rejected: a list of ids in `app_settings` (no schema change, but a less natural model) and building older-backup restore first.
