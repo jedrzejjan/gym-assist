@@ -99,6 +99,9 @@ export default function SearchExercises() {
       <ExerciseSheet
         exercise={sheetFor}
         onAdd={(e) => choose(e.id)}
+        onModify={(e) =>
+          router.push(`/library/add?basedOn=${e.id}&returnTo=session&sessionId=${id}`)
+        }
         onDetails={(e) => router.push(`/library/${e.id}`)}
         onToggleFavourite={(e) => mutate(db, (tx) => setFavourite(tx, e.id, !e.isFavourite))}
         onClose={() => setSheetFor(null)}
