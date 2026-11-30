@@ -227,3 +227,34 @@ test('listExercises order is unchanged by favourites', () => {
   setFavourite(db, exerciseId(db, 'Lateral Raise'), true);
   expect(listExercises(db, { pattern: 'Push' }).map((e) => e.id)).toEqual(before);
 });
+
+// Modify exercise copies the properties the form doesn't ask for (GYM-157)
+test('addCustomExercise saves secondary muscles, level and mechanic', () => {
+  const db = createTestDb();
+  const id = addCustomExercise(db, {
+    ...dips,
+    secondaryMuscles: ['shoulders'],
+    level: 'intermediate',
+    mechanic: 'compound',
+  });
+  expect(getExercise(db, id)).toMatchObject({
+    primaryMuscles: ['chest', 'triceps'],
+    secondaryMuscles: ['shoulders'],
+    level: 'intermediate',
+    mechanic: 'compound',
+  });
+});
+
+test('a muscle given as both primary and secondary is saved once, as primary', () => {
+  const db = createTestDb();
+  const id = addCustomExercise(db, { ...dips, secondaryMuscles: ['triceps', 'shoulders'] });
+  expect(getExercise(db, id)).toMatchObject({
+    primaryMuscles: ['chest', 'triceps'],
+    secondaryMuscles: ['shoulders'],
+  });
+});
+
+test('getExercise returns the mechanic', () => {
+  const db = library();
+  expect(getExercise(db, exerciseId(db, 'Lateral Raise'))!.mechanic).toBe('isolation');
+});

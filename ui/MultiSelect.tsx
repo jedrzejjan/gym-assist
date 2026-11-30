@@ -12,6 +12,8 @@ type Props<T extends string> = {
   /** Selected values, kept in the order they were ticked. */
   value: T[];
   onChange: (value: T[]) => void;
+  /** Shown as the value when nothing is chosen, e.g. "None" (GYM-157). */
+  emptyText?: string;
 };
 
 /**
@@ -19,11 +21,17 @@ type Props<T extends string> = {
  * two columns and "Done (n)". The ticks apply only on Done; closing the sheet otherwise keeps the
  * old value.
  */
-export function MultiSelect<T extends string>({ label, options, value, onChange }: Props<T>) {
+export function MultiSelect<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  emptyText,
+}: Props<T>) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<T[]>(value);
   const labelOf = (v: T) => options.find((o) => o.value === v)?.label ?? v;
-  const text = value.length > 0 ? value.map(labelOf).join(', ') : null;
+  const text = value.length > 0 ? value.map(labelOf).join(', ') : (emptyText ?? null);
   const toggle = (v: T) => setDraft((d) => (d.includes(v) ? d.filter((x) => x !== v) : [...d, v]));
 
   return (

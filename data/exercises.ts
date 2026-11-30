@@ -6,6 +6,7 @@ import { count, eq, isNotNull, sql } from 'drizzle-orm';
 import {
   type Equipment,
   type Level,
+  type Mechanic,
   type Muscle,
   type Pattern,
   PATTERNS,
@@ -41,6 +42,7 @@ export type ExerciseDetail = ExerciseListItem & {
   secondaryMuscles: Muscle[];
   unilateral: boolean;
   level: Level | null;
+  mechanic: Mechanic | null;
   aliases: string[];
 };
 
@@ -142,6 +144,7 @@ export function getExercise(db: DbOrTx, id: string): ExerciseDetail | null {
     secondaryMuscles: muscles.secondary,
     unilateral: row.unilateral,
     level: row.level as Level | null,
+    mechanic: row.mechanic as Mechanic | null,
     aliases,
   };
 }
@@ -198,6 +201,10 @@ export type NewExercise = {
   primaryMuscles: Muscle[];
   unilateral: boolean;
   usesBodyweight: boolean;
+  /** Not asked by the form; copied from the original by Modify exercise (GYM-157). */
+  secondaryMuscles?: Muscle[];
+  level?: Level | null;
+  mechanic?: Mechanic | null;
 };
 
 /** "An exercise with this name already exists" (spec section 5, Add exercise). */
@@ -212,7 +219,8 @@ export class DuplicateNameError extends Error {
  * Saves the trainer's own exercise (`is_custom = 1`, importance 1 so it lists first; GYM-149).
  * The English name is trimmed and must differ, ignoring case, from every English name and alias;
  * the check is in JS (Polish letters fold too), the unique indexes are the backstop. Cardio has
- * no pattern. Muscles are saved as primary (Add exercise asks for those only).
+ * no pattern. The form's muscles are primary; secondary muscles, level and mechanic come only from
+ * Modify exercise (GYM-157).
  * Call it inside one `mutate` from the screen.
  */
 export function addCustomExercise(db: DbOrTx, e: NewExercise): string {
@@ -243,6 +251,8 @@ export function addCustomExercise(db: DbOrTx, e: NewExercise): string {
         equipment: e.equipment,
         unilateral: e.unilateral,
         usesBodyweight: e.usesBodyweight,
+        level: e.level ?? null,
+        mechanic: e.mechanic ?? null,
         importance: 1,
         isCustom: true,
         createdAt: now,
@@ -254,15 +264,23 @@ export function addCustomExercise(db: DbOrTx, e: NewExercise): string {
     if (String(err).includes('UNIQUE')) throw new DuplicateNameError(nameEn);
     throw err;
   }
+  // A muscle is either primary or secondary (the key is exercise + muscle): primary wins.
+  const secondary = (e.secondaryMuscles ?? []).filter((m) => !e.primaryMuscles.includes(m));
   db.insert(exerciseMuscles)
-    .values(
-      e.primaryMuscles.map((muscle) => ({
+    .values([
+      ...e.primaryMuscles.map((muscle) => ({
         exerciseId: id,
         muscle,
         role: 'primary' as const,
         updatedAt: now,
       })),
-    )
+      ...secondary.map((muscle) => ({
+        exerciseId: id,
+        muscle,
+        role: 'secondary' as const,
+        updatedAt: now,
+      })),
+    ])
     .run();
   return id;
 }
