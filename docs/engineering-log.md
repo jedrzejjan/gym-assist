@@ -12,6 +12,12 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-11-30: Favourites are a column, and older backups stay refused (GYM-107)
+- **Decision (owner):** a starred exercise is `exercises.is_favourite`, added by migration 0002 (schema 3). The migration only adds the column, so an update keeps every row and its history; `syncLibrary` never touches the flag; backups carry it because they export whole tables.
+- **Trade-off accepted by the owner:** backups made before the update (schema 2) are refused on restore, because restoring older schemas (GYM-131) was never built. Rejected: a list of ids in `app_settings` (no schema change, but a less natural model) and building older-backup restore first.
+- **How it was built:** the design, Penpot boards and plan came from a side session; this session built it inline from the plan, with one reviewer at the end. The ordering is a pure function (`domain/favourites.ts`); the ⋮ sheet (`ui/BottomSheet.tsx`) is shared with GYM-157, which adds "Modify exercise".
+- **What the checks caught:** the React compiler lint rejected a helper called during render that built closures touching a ref ("Cannot access refs during render"); the sheet's actions became a plain array.
+
 ### 2026-11-29: New tickets are made with the owner through a skill (GYM-160)
 - **Decision (owner):** `.claude/skills/create-ticket` runs ticket creation as an interview. The steps:
   - clickable questions, and the owner's own thoughts after every round and sketch;
