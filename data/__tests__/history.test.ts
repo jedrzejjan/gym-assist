@@ -13,6 +13,7 @@ import {
   getSession,
   listSessionExercises,
   moveExercise,
+  setExerciseNote,
   startSession,
 } from '../sessions';
 import type { Db } from '../types';
@@ -105,6 +106,7 @@ test('sessionSummary orders exercises by position and sets by set_no', () => {
         nameEn: 'Pull-Up',
         namePl: 'Podciąganie nachwytem',
         usesBodyweight: true,
+        note: null,
         sets: [
           { weightKg: 10, reps: 6 },
           { weightKg: null, reps: 8 },
@@ -115,6 +117,7 @@ test('sessionSummary orders exercises by position and sets by set_no', () => {
         nameEn: 'Back Squat',
         namePl: 'Przysiad ze sztangą',
         usesBodyweight: false,
+        note: null,
         sets: [
           { weightKg: 80, reps: 5 },
           { weightKg: 85, reps: 3 },
@@ -152,3 +155,17 @@ test('deleteSession removes the session, its exercises and sets, and refuses a d
 function getSessionExerciseId(db: Db, sessionId: string, index: number): string {
   return listSessionExercises(db, sessionId)[index].id;
 }
+
+test("sessionSummary returns each exercise's note (GYM-155)", () => {
+  const s = setup();
+  const sid = log(s.db, s.anna, '2026-11-05', [
+    [s.ex('Back squat'), [[80, 5]]],
+    [s.ex('Bench press'), [[50, 8]]],
+  ]);
+  const [squat] = listSessionExercises(s.db, sid);
+  setExerciseNote(s.db, squat.id, 'knee pain on the last set');
+  expect(sessionSummary(s.db, sid)!.exercises.map((e) => e.note)).toEqual([
+    'knee pain on the last set',
+    null,
+  ]);
+});
