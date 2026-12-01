@@ -49,7 +49,7 @@ const rows = () =>
 const isFavourite = (db: Db, name: string) =>
   listExercises(db, {}).find((e) => e.nameEn === name)!.isFavourite;
 
-test('⋮ opens the sheet with both names and 3 actions; Back closes it', async () => {
+test('⋮ opens the sheet with both names and 4 actions; Back closes it', async () => {
   const { db, sid } = setup();
   await renderApp(db, `/session/${sid}/search`);
   await fireEvent.changeText(screen.getByLabelText('Search exercises'), 'Lateral Raise');

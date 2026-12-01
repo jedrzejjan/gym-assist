@@ -102,6 +102,8 @@ test('Save as new exercise stays disabled until the English name changes', async
   expect(saveAsNew()).toBeDisabled();
   await fireEvent.changeText(screen.getByLabelText('English name *'), '  lateral RAISE ');
   expect(saveAsNew()).toBeDisabled();
+  await fireEvent.changeText(screen.getByLabelText('English name *'), 'Lateral  Raise');
+  expect(saveAsNew()).toBeDisabled();
   await fireEvent.changeText(screen.getByLabelText('English name *'), 'Lateral Raise Lean-Away');
   expect(saveAsNew()).toBeEnabled();
 });

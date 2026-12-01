@@ -81,6 +81,11 @@ test('search folds Polish letters and ignores case and spaces', () => {
   expect(listExercises(db, { search: 'ław' }).length).toBeGreaterThan(0);
 });
 
+test('search ignores extra spaces inside the search text (GYM-167)', () => {
+  const db = library();
+  expect(names(listExercises(db, { search: 'lateral   raise' }))).toContain('Lateral Raise');
+});
+
 test('an old app name finds the renamed exercise', () => {
   const db = library();
   expect(names(listExercises(db, { search: 'Overhand pull-up' }))).toContain('Pull-Up');
@@ -169,6 +174,9 @@ test('addCustomExercise refuses a name or an alias that exists, ignoring case an
     DuplicateNameError,
   );
   expect(() => addCustomExercise(db, { ...dips, nameEn: ' military press' })).toThrow(
+    DuplicateNameError,
+  );
+  expect(() => addCustomExercise(db, { ...dips, nameEn: 'My  Ring   Dips' })).toThrow(
     DuplicateNameError,
   );
   expect(countExercises(db)).toBe(832);
