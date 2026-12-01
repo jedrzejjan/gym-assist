@@ -154,10 +154,7 @@ export default function AddExercise() {
   return (
     <Screen
       header={
-        <AppBar
-          title="New exercise"
-          back={{ label: backLabel, onPress: () => router.back() }}
-        />
+        <AppBar title="New exercise" back={{ label: backLabel, onPress: () => router.back() }} />
       }
       footer={
         <Button

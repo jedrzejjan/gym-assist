@@ -247,3 +247,17 @@ test('Modify on an original with secondary muscles pre-fills and saves them (GYM
     secondaryMuscles: ['triceps', 'shoulders'],
   });
 });
+
+test('from a pattern list: after saving, back goes to the session page (GYM-167)', async () => {
+  const { db, sid } = setup();
+  await renderApp(db, `/session/${sid}`);
+  await act(() => router.push(`/session/${sid}/pattern/Push`));
+  await press('More for Lateral Raise');
+  await press('Modify exercise');
+  await fireEvent.changeText(screen.getByLabelText('English name *'), 'Lateral Raise Lean-Away');
+  await fireEvent.press(saveAsNew());
+  const [se] = listSessionExercises(db, sid);
+  expect(screen).toHavePathname(`/session/${sid}/exercise/${se.id}`);
+  await act(() => router.back());
+  expect(screen).toHavePathname(`/session/${sid}`);
+});
