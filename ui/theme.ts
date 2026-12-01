@@ -10,6 +10,7 @@ export const colors = {
   onNavy: '#CBD5E1',
   warning: '#FEF3C7',
   star: '#F59E0B', // the favourite ★ (GYM-107)
+  scrim: '#94A3B880', // muted at 50%: the dimmed area behind a sheet (GYM-167)
 };
 
 export const fonts = {

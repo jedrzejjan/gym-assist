@@ -1,7 +1,7 @@
 // Favourite exercises on the choose screens (GYM-107): the ⋮ sheet, starring, and favourites
 // listed first, on a real Expo Router stack.
 import { Stack } from 'expo-router';
-import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { fireEvent, renderRouter, screen, waitFor } from 'expo-router/testing-library';
 
 import ExerciseDetailScreen from '../../app/library/[id]';
 import SessionExercise from '../../app/session/[id]/exercise/[seId]';
@@ -60,11 +60,14 @@ test('⋮ opens the sheet with both names and 4 actions; Back closes it', async 
   }
   // Android Back: the Modal's onRequestClose.
   await fireEvent(screen.getByTestId('bottom-sheet'), 'requestClose');
+  // Closing (GYM-167): the actions are hidden at once; the sheet leaves after its animation.
   expect(screen.queryByRole('button', { name: 'View details' })).toBeNull();
+  await waitFor(() => expect(screen.queryByTestId('bottom-sheet')).toBeNull());
   // Tapping the dimmed list closes it too.
   await press('More for Lateral Raise');
   await press('Close menu');
   expect(screen.queryByRole('button', { name: 'View details' })).toBeNull();
+  await waitFor(() => expect(screen.queryByTestId('bottom-sheet')).toBeNull());
 });
 
 test('Add to favourites puts the exercise first under "Favourites · Push" in the Full list', async () => {
