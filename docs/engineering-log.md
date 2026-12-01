@@ -14,8 +14,9 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ### 2026-12-01: Review cleanup: names ignore extra spaces, Modify says "Back", the sheet animates (GYM-167)
 - **Decisions (owner):** in Modify mode the back button reads "‹ Back", because it returns to the list the trainer came from (the Penpot boards were changed to match). `foldName` folds runs of spaces inside a name, so "Lateral  Raise" is the same name everywhere: the duplicate check, "Save as new exercise", search, the import and the library upgrade. The spec already said "ignoring case and spaces", so it didn't change.
-- **Bottom sheet:** the dimmed area fades in while the sheet slides up, and both go away the same way on close (React Native's `Animated`, no new library). While it closes, the sheet keeps its last content, taps pass through, and TalkBack no longer sees it. The scrim colour is a theme token, `colors.scrim`.
+- **Bottom sheet:** the dimmed area fades in while the sheet slides up, and both go away the same way on close (React Native's `Animated`, no new library). While it closes, the sheet keeps its last content, ignores taps and Android Back, and TalkBack no longer sees it. The scrim colour is a theme token, `colors.scrim`.
 - **Modify:** adding a muscle to Primary removes it from Secondary for good. Before, the form only hid it, so it came back when the muscle left Primary.
+- **What the review caught:** the CSV import had its own copy of the name folding (`foldImportName`), so it still saw "Lateral  Raise" as unknown. It now uses `foldName`, so names match the same way everywhere. The review also asked for direct tests of the sheet's open and close (reopening mid-close, Back while closing).
 - **What the tests caught:** the favourites test expected the sheet to vanish the moment it closed. With the close animation it stays for 200 ms, so the test now checks that the actions are hidden at once and waits for the sheet to leave. Five new tests only pin down what already worked (from the GYM-155 and GYM-157 reviews), so they passed straight away.
 - **Not checkable by tests:** how the animation looks. The owner checks it on the phone.
 

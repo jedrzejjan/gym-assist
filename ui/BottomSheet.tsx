@@ -23,7 +23,8 @@ const CLOSE_MS = 200;
 /**
  * The row menu sheet (boards `log / choose - row menu` and `- starred`, GYM-107). The dimmed area
  * fades in while the sheet slides up, and both go away the same way on close (GYM-167). While it
- * closes, the sheet keeps showing what it showed last, and taps pass through.
+ * closes, the sheet keeps showing what it showed last, ignores taps and Back, and is hidden from
+ * TalkBack.
  */
 export function BottomSheet({ visible, title, subtitle, actions, onClose }: Props) {
   const [progress] = useState(() => new Animated.Value(0));
@@ -57,7 +58,13 @@ export function BottomSheet({ visible, title, subtitle, actions, onClose }: Prop
   if ((!visible && !closing) || !content) return null;
   const translateY = progress.interpolate({ inputRange: [0, 1], outputRange: [sheetHeight, 0] });
   return (
-    <Modal transparent visible animationType="none" onRequestClose={onClose} testID="bottom-sheet">
+    <Modal
+      transparent
+      visible
+      animationType="none"
+      onRequestClose={visible ? onClose : undefined}
+      testID="bottom-sheet"
+    >
       <View
         style={styles.fill}
         pointerEvents={visible ? 'auto' : 'none'}

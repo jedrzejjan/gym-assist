@@ -1,6 +1,7 @@
 // Checking the old tool's sessions.csv before anything is imported (spec section 6, Import;
 // GYM-25). Pure: the table comes from parseCsv, the exercise names from the library.
 import { isValidDate } from './dates';
+import { foldName } from './library';
 import { parseReps, parseWeight } from './sets';
 
 /** The columns of legacy/gym_tracker.py's SESSION_FIELDS. */
@@ -40,8 +41,8 @@ export type ImportCheck =
 
 const SIDES = new Set(['L', 'P', 'per side']);
 
-/** Exercise names match ignoring case and surrounding spaces (as in the library). */
-export const foldImportName = (s: string) => s.trim().toLocaleLowerCase('pl');
+/** Exercise names match as everywhere else: ignoring case and spaces (`foldName`, GYM-167). */
+export const foldImportName = foldName;
 
 const fail = (line: number, message: string): ImportCheck => ({
   ok: false,

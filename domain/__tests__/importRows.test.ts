@@ -83,6 +83,15 @@ test('the header may be in any order, but must have exactly the 10 columns', () 
     expect(missing.message).toMatch(/^The first row must have the columns date, exercise_en/);
 });
 
+test('names match ignoring extra spaces inside them, as in the library (GYM-167)', () => {
+  const r = validateImport(
+    [HEADER, row({ date: '2026-11-01', exercise_en: '  BACK   squat ', set_no: '1' })],
+    known,
+    TODAY,
+  );
+  expect(r.ok).toBe(true);
+});
+
 test('unknown names are all listed and nothing is accepted', () => {
   const r = validateImport(
     [
