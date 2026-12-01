@@ -207,3 +207,43 @@ test('the plain New exercise form has no Secondary muscles or Level and reads Sa
   expect(screen.queryByRole('button', { name: /^Level/ })).toBeNull();
   expect(screen.getByRole('button', { name: 'Save exercise' })).toBeTruthy();
 });
+
+test('in Modify mode the back button reads ‹ Back and returns to the list (GYM-167)', async () => {
+  const { db, sid } = setup();
+  await openModify(db, sid, 'Lateral Raise');
+  expect(screen.queryByRole('button', { name: '‹ Session' })).toBeNull();
+  await press('‹ Back');
+  expect(screen).toHavePathname(`/session/${sid}/search`);
+});
+
+/** Opens a multi-select field, ticks or unticks the named muscles, and presses Done. */
+async function toggleMuscles(label: RegExp, muscles: string[]) {
+  await fireEvent.press(screen.getByRole('button', { name: label }));
+  for (const m of muscles) await fireEvent.press(screen.getByRole('checkbox', { name: m }));
+  await fireEvent.press(screen.getByRole('button', { name: /^Done \(/ }));
+}
+
+test('a secondary muscle moved to Primary and then removed stays out of Secondary (GYM-167)', async () => {
+  const { db, sid } = setup();
+  await openModify(db, sid, 'Bench Press');
+  expect(field('Secondary muscles', 'Triceps, Shoulders')).toBeTruthy();
+  await toggleMuscles(/^Primary muscles \*/, ['Triceps']);
+  expect(field('Primary muscles *', 'Chest, Triceps')).toBeTruthy();
+  expect(field('Secondary muscles', 'Shoulders')).toBeTruthy();
+  await toggleMuscles(/^Primary muscles \*/, ['Triceps']);
+  expect(field('Primary muscles *', 'Chest')).toBeTruthy();
+  expect(field('Secondary muscles', 'Shoulders')).toBeTruthy();
+});
+
+test('Modify on an original with secondary muscles pre-fills and saves them (GYM-167)', async () => {
+  const { db, sid } = setup();
+  await openModify(db, sid, 'Bench Press');
+  expect(field('Secondary muscles', 'Triceps, Shoulders')).toBeTruthy();
+  await fireEvent.changeText(screen.getByLabelText('English name *'), 'Bench Press Copy');
+  await fireEvent.press(saveAsNew());
+  const copy = listExercises(db, { search: 'Bench Press Copy' })[0];
+  expect(getExercise(db, copy.id)).toMatchObject({
+    primaryMuscles: ['chest'],
+    secondaryMuscles: ['triceps', 'shoulders'],
+  });
+});
