@@ -67,6 +67,8 @@ export default function AddExercise() {
   // Read once: the form is a snapshot of the original, not a live view of it.
   const [original] = useState(() => (basedOn ? getExercise(db, basedOn) : null));
   const toSession = returnTo === 'session' && sessionId ? sessionId : null;
+  // Modify goes back to the list the trainer came from, so it says "Back" (owner decision, GYM-167).
+  const backLabel = original ? '‹ Back' : toSession ? '‹ Session' : '‹ Library';
   const yes = (b: boolean | undefined) => (b ? 'yes' : 'no') as 'no' | 'yes';
   const [nameEn, setNameEn] = useState(original?.nameEn ?? '');
   const [namePl, setNamePl] = useState('');
@@ -94,8 +96,13 @@ export default function AddExercise() {
     muscles.length > 0 &&
     // A copy needs its own name (the duplicate check would refuse it anyway).
     (original === null || foldName(nameEn) !== foldName(original.nameEn));
-  // A muscle is primary or secondary, not both.
+  // A muscle is primary or secondary, not both. Adding it to Primary takes it out of Secondary for
+  // good (GYM-167); the filter keeps an original's overlap out too.
   const secondaryShown = secondary.filter((m) => !muscles.includes(m));
+  const changePrimary = (next: Muscle[]) => {
+    setMuscles(next);
+    setSecondary((s) => s.filter((m) => !next.includes(m)));
+  };
 
   const choosePattern = (p: Pattern) => {
     setPattern(p);
@@ -147,10 +154,7 @@ export default function AddExercise() {
   return (
     <Screen
       header={
-        <AppBar
-          title="New exercise"
-          back={{ label: toSession ? '‹ Session' : '‹ Library', onPress: () => router.back() }}
-        />
+        <AppBar title="New exercise" back={{ label: backLabel, onPress: () => router.back() }} />
       }
       footer={
         <Button
@@ -208,7 +212,7 @@ export default function AddExercise() {
           label="Primary muscles *"
           options={MUSCLE_OPTIONS}
           value={muscles}
-          onChange={setMuscles}
+          onChange={changePrimary}
         />
         {original ? (
           <>

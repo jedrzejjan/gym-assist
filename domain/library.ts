@@ -3,9 +3,10 @@
 
 /**
  * Case folding in JS, not SQL: SQLite's lower() folds ASCII only, so "Ł" would not match "ł".
+ * Runs of spaces inside a name count as one (GYM-167), so "Lateral  Raise" is "lateral raise".
  * Used wherever names are compared: search, the duplicate check, the import and the upgrade.
  */
-export const foldName = (s: string) => s.trim().toLocaleLowerCase('pl');
+export const foldName = (s: string) => s.trim().replace(/\s+/g, ' ').toLocaleLowerCase('pl');
 
 export type LibraryUpgradePlan = {
   /** Existing exercises that become a library exercise in place: their id, and so their history, stays. */

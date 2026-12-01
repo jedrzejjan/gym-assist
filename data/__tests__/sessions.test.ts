@@ -530,6 +530,18 @@ describe('exercise notes (GYM-155)', () => {
     expect(d.lastTimeNote).toEqual({ note: 'narrow grip', date: '2026-11-01' });
   });
 
+  test("last time's note shows even when last time had no sets (GYM-167)", () => {
+    const { db, anna, squat } = setup();
+    const older = startSession(db, anna, '2026-11-01');
+    setExerciseNote(db, addExerciseToSession(db, older, squat), 'skipped: knee pain');
+    finishSession(db, older);
+    const se = addExerciseToSession(db, startSession(db, anna, '2026-11-10'), squat);
+
+    const d = exerciseScreenData(db, se)!;
+    expect(d.lastTime).toEqual([]);
+    expect(d.lastTimeNote).toEqual({ note: 'skipped: knee pain', date: '2026-11-01' });
+  });
+
   test("last time's note comes from the same session as the sets, also when editing", () => {
     const { db, anna, squat } = setup();
     const nov1 = logSession(db, {

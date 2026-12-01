@@ -1,4 +1,4 @@
-import { planLibraryUpgrade } from '../library';
+import { foldName, planLibraryUpgrade } from '../library';
 
 const seed = [
   { nameEn: 'Barbell Bench Press - Medium Grip', aliases: ['Bench press', 'flat bench'] },
@@ -54,4 +54,10 @@ test('two existing exercises hitting one library exercise: the first maps, the s
   expect(plan.merge).toEqual([{ from: 'second', into: 'first' }]);
   expect(plan.drop).toEqual([]);
   expect(plan.insert).toEqual([1, 2, 3]);
+});
+
+test('foldName ignores case, surrounding spaces and extra spaces inside the name (GYM-167)', () => {
+  expect(foldName('  Lateral   Raise ')).toBe('lateral raise');
+  expect(foldName('Lateral	Raise')).toBe('lateral raise');
+  expect(foldName('PRZYSIAD  BUŁGARSKI')).toBe('przysiad bułgarski');
 });

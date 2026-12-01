@@ -167,7 +167,6 @@ export function countByPattern(db: DbOrTx): Record<Pattern, number> {
   return counts;
 }
 
-/** Every English name and alias: what the CSV import may refer to. */
 /**
  * Stars or unstars an exercise (GYM-107) and bumps its `updated_at`. Call it inside one `mutate`
  * from the screen, so the automatic backup runs.
@@ -183,6 +182,7 @@ export function setFavourite(db: DbOrTx, id: string, favourite: boolean): void {
   if (updated.length === 0) throw new Error(`No exercise ${id}`);
 }
 
+/** Every English name and alias: what the CSV import may refer to. */
 export function allExerciseNames(db: DbOrTx): string[] {
   return [
     ...db.select({ n: exercises.nameEn }).from(exercises).all(),

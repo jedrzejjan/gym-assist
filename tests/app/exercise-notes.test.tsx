@@ -142,3 +142,23 @@ test('editing a finished session: the Note box shows the saved note and changes 
   await fireEvent.changeText(screen.getByLabelText('Note'), 'wide grip');
   expect(noteOf(db, se.id)).toBe('wide grip');
 });
+
+test('a note of only spaces saves no note and shows no icon anywhere (GYM-167)', async () => {
+  const { db, anna, bench } = setup();
+  const sid = startSession(db, anna, '2026-11-05');
+  const se = addExerciseToSession(db, sid, bench);
+  addSet(db, se, { weightKg: 60, reps: 8 });
+  await renderAt(db, `/session/${sid}/exercise/${se}`);
+  await fireEvent.changeText(screen.getByLabelText('Note'), '    ');
+  expect(noteOf(db, se)).toBeNull();
+  finishSession(db, sid);
+
+  await renderAt(db, `/session/${sid}/summary`);
+  expect(screen.queryAllByLabelText('Note')).toHaveLength(0);
+
+  const next = startSession(db, anna, '2026-11-10');
+  const nextSe = addExerciseToSession(db, next, bench);
+  await renderAt(db, `/session/${next}/exercise/${nextSe}`);
+  expect(screen.getByText('Last time: 60 kg × 8')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Note from last time' })).toBeNull();
+});
