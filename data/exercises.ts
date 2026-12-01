@@ -14,6 +14,7 @@ import {
   subcategoryFits,
   type TrainingType,
 } from '../domain/catalogue';
+import { type Importance, IMPORTANCES } from '../domain/importance';
 import { foldName } from '../domain/library';
 import { exerciseAliases, exerciseMuscles, exercises } from './schema';
 import { type DbOrTx, newId, nowIso } from './types';
@@ -203,14 +204,12 @@ export function setHidden(db: DbOrTx, id: string, hidden: boolean): void {
   updateOne(db, id, { isHidden: hidden });
 }
 
-export type Importance = 1 | 2 | 3 | 4;
-
 /**
  * Sets the trainer's importance (1 = most used, listed first; 4 = rarely used; GYM-156) and bumps
  * `updated_at`. The library sync never changes it again.
  */
 export function setImportance(db: DbOrTx, id: string, importance: Importance): void {
-  if (![1, 2, 3, 4].includes(importance)) throw new Error('Importance must be 1, 2, 3 or 4');
+  if (!IMPORTANCES.includes(importance)) throw new Error('Importance must be 1, 2, 3 or 4');
   updateOne(db, id, { importance });
 }
 

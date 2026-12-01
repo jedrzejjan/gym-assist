@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { EyeIcon } from './EyeIcon';
 import { Text } from './Text';
 import { colors, fonts, sizes } from './theme';
 
@@ -17,6 +18,8 @@ type Props = {
   starred?: boolean;
   /** A ⋮ button at the right end that opens the row's menu (GYM-107). */
   onMore?: () => void;
+  /** A hidden exercise in the Library with "Show hidden" on (GYM-156): grey, with a crossed eye. */
+  hidden?: boolean;
 };
 
 export function ListRow({
@@ -28,10 +31,12 @@ export function ListRow({
   accessibilityLabel,
   starred = false,
   onMore,
+  hidden = false,
 }: Props) {
+  const marks = [starred && 'favourite', hidden && 'hidden'].filter(Boolean).join(', ');
   const label =
     accessibilityLabel ??
-    (starred ? [`${title}, favourite`, subtitle].filter(Boolean).join(', ') : undefined);
+    (marks ? [`${title}, ${marks}`, subtitle].filter(Boolean).join(', ') : undefined);
   const main = (
     <Pressable
       accessibilityRole={onPress || disabled ? 'button' : undefined}
@@ -47,10 +52,16 @@ export function ListRow({
             ★
           </Text>
         ) : null}
-        <Text style={styles.title}>{title}</Text>
+        {hidden ? <EyeIcon crossed color={colors.muted} /> : null}
+        <Text style={[styles.title, hidden && styles.muted]}>{title}</Text>
+        {hidden ? <Text style={[styles.hiddenTag, styles.muted]}>hidden</Text> : null}
         {tag ? <Text style={styles.tag}>{tag}</Text> : null}
       </View>
-      {subtitle ? <Text variant="small">{subtitle}</Text> : null}
+      {subtitle ? (
+        <Text variant="small" style={hidden ? styles.muted : undefined}>
+          {subtitle}
+        </Text>
+      ) : null}
     </Pressable>
   );
   if (!onMore) return main;
@@ -90,6 +101,8 @@ const styles = StyleSheet.create({
   titleLine: { flexDirection: 'row', alignItems: 'center', gap: 8, flexShrink: 1 },
   star: { fontSize: sizes.body, color: colors.star },
   title: { fontFamily: fonts.semibold, fontSize: sizes.body, color: colors.navy, flexShrink: 1 },
+  muted: { color: colors.muted },
+  hiddenTag: { fontSize: sizes.small },
   tag: {
     fontSize: sizes.small,
     color: colors.white,

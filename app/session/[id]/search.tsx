@@ -2,13 +2,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
-import { type ExerciseListItem, listExercises, setFavourite } from '../../../data/exercises';
+import {
+  type ExerciseListItem,
+  listExercises,
+  setFavourite,
+  setHidden,
+  setImportance,
+} from '../../../data/exercises';
 import { mutate, useDb, useLive } from '../../../data/live';
 import { addExerciseToSession, sessionWriteOptions } from '../../../data/sessions';
 import { chooseRowText } from '../../../domain/catalogue';
 import { type ChooseRow, favouritesFirst } from '../../../domain/favourites';
 import { AppBar } from '../../../ui/AppBar';
 import { ExerciseSheet } from '../../../ui/ExerciseSheet';
+import { ImportanceSheet } from '../../../ui/ImportanceSheet';
 import { ListHeader } from '../../../ui/ListHeader';
 import { ListRow } from '../../../ui/ListRow';
 import { Screen } from '../../../ui/Screen';
@@ -30,6 +37,8 @@ export default function SearchExercises() {
   const rows = favouritesFirst(exercises, 'byPattern');
   // The exercise whose ⋮ sheet is open (GYM-107).
   const [sheetFor, setSheetFor] = useState<ExerciseListItem | null>(null);
+  // The exercise whose importance picker is open (GYM-156).
+  const [importanceFor, setImportanceFor] = useState<ExerciseListItem | null>(null);
 
   const choose = (exerciseId: string) => {
     if (choosing.current) return;
@@ -104,7 +113,14 @@ export default function SearchExercises() {
         }
         onDetails={(e) => router.push(`/library/${e.id}`)}
         onToggleFavourite={(e) => mutate(db, (tx) => setFavourite(tx, e.id, !e.isFavourite))}
+        onSetImportance={setImportanceFor}
+        onToggleHidden={(e) => mutate(db, (tx) => setHidden(tx, e.id, !e.isHidden))}
         onClose={() => setSheetFor(null)}
+      />
+      <ImportanceSheet
+        exercise={importanceFor}
+        onPick={(e, i) => mutate(db, (tx) => setImportance(tx, e.id, i))}
+        onClose={() => setImportanceFor(null)}
       />
     </Screen>
   );
