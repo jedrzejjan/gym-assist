@@ -127,7 +127,7 @@ function existingWithAliases(db: DbOrTx) {
   return rows.map((r) => ({ ...r, aliases: aliasesOf.get(r.id) ?? [] }));
 }
 
-function upgrade(db: DbOrTx, seed: SeedExercise[]): SyncResult {
+function upgrade(db: DbOrTx, seed: SeedExercise[]): Omit<SyncResult, 'removed'> {
   const existing = existingWithAliases(db);
   const plan = planLibraryUpgrade(existing, seed);
   mergeExercises(db, plan.merge);

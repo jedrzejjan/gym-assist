@@ -6,7 +6,13 @@
 import { sql } from 'drizzle-orm';
 
 import { createClient } from '../clients';
-import { countExercises, listExercises, setFavourite } from '../exercises';
+import {
+  countExercises,
+  listExercises,
+  setFavourite,
+  setHidden,
+  setImportance,
+} from '../exercises';
 import { syncLibrary } from '../library';
 import { currentOneRepMax, setOneRepMax } from '../progress';
 import { SEED_EXERCISES, SEED_VERSION } from '../seed/exercises';
@@ -339,4 +345,22 @@ test('syncLibrary keeps favourites, on a later start and a later seed version (G
   );
 
   expect(listExercises(db, {}).find((e) => e.id === id)!.isFavourite).toBe(true);
+});
+
+test("syncLibrary keeps the trainer's hidden and importance settings (GYM-156)", () => {
+  const db = createTestDb();
+  syncLibrary(db, SEED_EXERCISES);
+  const id = listExercises(db, {}).find((e) => e.nameEn === 'Lateral Raise')!.id;
+  setHidden(db, id, true);
+  setImportance(db, id, 3);
+
+  syncLibrary(db, SEED_EXERCISES);
+  syncLibrary(
+    db,
+    [...SEED_EXERCISES, { ...SEED_EXERCISES[0], nameEn: 'Brand new lift', aliases: [] }],
+    4,
+  );
+
+  const e = listExercises(db, { includeHidden: true }).find((x) => x.id === id)!;
+  expect(e).toMatchObject({ isHidden: true, importance: 3 });
 });
