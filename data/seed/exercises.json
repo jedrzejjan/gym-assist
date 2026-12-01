@@ -3768,28 +3768,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Anti-Gravity Press",
-    "namePl": "Wyciskanie nad głowę w przysiadzie",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "upper back",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Arnold Dumbbell Press",
     "namePl": "Wyciskanie hantli Arnolda (Arnoldki)",
     "aliases": [],
@@ -3828,30 +3806,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Atlas Stone Trainer",
-    "namePl": "Trening z kamieniem atlasa",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "lower back"
-    ],
-    "secondaryMuscles": [
-      "biceps",
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "quadriceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Atlas Stones",
@@ -4694,28 +4648,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Bench Press with Chains",
-    "namePl": "Wyciskanie sztangi na ławce płaskiej z łańcuchami",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "triceps"
-    ],
-    "secondaryMuscles": [
-      "chest",
-      "lats",
-      "shoulders"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Bench Sprint",
     "namePl": "Sprint na ławkę (naprzemienne wejścia)",
     "aliases": [],
@@ -4996,29 +4928,6 @@
     "importance": 2
   },
   {
-    "nameEn": "Board Press",
-    "namePl": "Wyciskanie sztangi do deski",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "triceps"
-    ],
-    "secondaryMuscles": [
-      "chest",
-      "forearms",
-      "lats",
-      "shoulders"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Body-Up",
     "namePl": "Przejście z podporu na przedramionach do podporu na dłoniach",
     "aliases": [],
@@ -5269,51 +5178,6 @@
     ],
     "mechanic": "compound",
     "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Box Squat with Chains",
-    "namePl": "Przysiad do skrzyni z łańcuchami",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "abductors",
-      "adductors",
-      "calves",
-      "glutes",
-      "hamstrings",
-      "lower back"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Bradford/Rocky Presses",
-    "namePl": "Wyciskanie Bradforda (przed i za głowę)",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 4
@@ -5843,30 +5707,6 @@
     "importance": 2
   },
   {
-    "nameEn": "Car Deadlift",
-    "namePl": "Martwy ciąg samochodu (strongman)",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Car Drivers",
     "namePl": "Skręty z talerzem",
     "aliases": [],
@@ -5932,45 +5772,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Chain Handle Extension",
-    "namePl": "Prostowanie ramion z łańcuchem",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "triceps"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Chain Press",
-    "namePl": "Wyciskanie z łańcuchami",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "horizontal",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "chest"
-    ],
-    "secondaryMuscles": [
-      "shoulders",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Chair Squat",
@@ -6083,31 +5884,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Circus Bell",
-    "namePl": "Wyciskanie hantla cyrkowego",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Clean",
     "namePl": "Zarzut sztangi na klatkę",
     "aliases": [],
@@ -6202,32 +5978,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 2
-  },
-  {
-    "nameEn": "Clean and Jerk",
-    "namePl": "Podrzut sztangi (zarzut i podrzut)",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "quadriceps",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Clean and Press",
@@ -6488,32 +6238,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Conan's Wheel",
-    "namePl": "Koło Conana (strongman)",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "biceps",
-      "calves",
-      "forearms",
-      "lower back",
-      "shoulders",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Cross-Body Crunch",
     "namePl": "Brzuszki skośne (łokieć do przeciwnego kolana)",
     "aliases": [],
@@ -6627,26 +6351,6 @@
     "unilateral": false,
     "usesBodyweight": true,
     "importance": 3
-  },
-  {
-    "nameEn": "Cuban Press",
-    "namePl": "Wyciskanie kubańskie",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "dumbbell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Dead Bug",
@@ -7088,28 +6792,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Double Kettlebell Snatch",
-    "namePl": "Rwanie dwóch kettlebell",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "horizontal",
-    "trainingType": "Power",
-    "equipment": "kettlebell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "glutes",
-      "hamstrings",
-      "quadriceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Double Kettlebell Windmill",
@@ -8081,27 +7763,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Floor Press with Chains",
-    "namePl": "Wyciskanie leżąc na podłodze z łańcuchami",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "triceps"
-    ],
-    "secondaryMuscles": [
-      "chest",
-      "shoulders"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Flutter Kicks",
     "namePl": "Nożyce",
     "aliases": [],
@@ -8596,60 +8257,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Hang Snatch",
-    "namePl": "Rwanie sztangi ze zwisu",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "calves",
-      "forearms",
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Hang Snatch - Below Knees",
-    "namePl": "Rwanie sztangi ze zwisu poniżej kolan",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "calves",
-      "forearms",
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Hanging Bar Good Morning",
     "namePl": "Skłon ze sztangą w zwisie",
     "aliases": [],
@@ -8687,31 +8294,6 @@
     "level": "advanced",
     "unilateral": false,
     "usesBodyweight": true,
-    "importance": 4
-  },
-  {
-    "nameEn": "Heaving Snatch Balance",
-    "namePl": "Wejście pod sztangę do rwania z podbiciem",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "shoulders",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
     "importance": 4
   },
   {
@@ -9252,42 +8834,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Isometric Neck Exercise - Front And Back",
-    "namePl": "Izometryczne ćwiczenie szyi w przód i w tył",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "bodyweight",
-    "primaryMuscles": [
-      "traps"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": true,
-    "importance": 4
-  },
-  {
-    "nameEn": "Isometric Neck Exercise - Sides",
-    "namePl": "Izometryczne ćwiczenie szyi na boki",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "bodyweight",
-    "primaryMuscles": [
-      "traps"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": true,
-    "importance": 4
-  },
-  {
     "nameEn": "Isometric Wipers",
     "namePl": "Wycieraczki izometryczne",
     "aliases": [],
@@ -9456,35 +9002,6 @@
     "importance": 2
   },
   {
-    "nameEn": "Keg Load",
-    "namePl": "Ładowanie beczki (strongman)",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "lower back"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "biceps",
-      "calves",
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "upper back",
-      "quadriceps",
-      "shoulders",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Kettlebell Arnold Press",
     "namePl": "Wyciskanie Arnolda kettlebell",
     "aliases": [],
@@ -9527,27 +9044,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Kettlebell Figure 8",
-    "namePl": "Ósemki z kettlebell",
-    "aliases": [],
-    "pattern": "Core",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "kettlebell",
-    "primaryMuscles": [
-      "core"
-    ],
-    "secondaryMuscles": [
-      "hamstrings",
-      "shoulders"
-    ],
-    "mechanic": null,
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Kettlebell Halo",
@@ -9682,26 +9178,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Kettlebell Pirate Ships",
-    "namePl": "Statki pirackie z kettlebell",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "kettlebell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "core"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Kettlebell Pistol Squat",
@@ -10027,28 +9503,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Kneeling Jump Squat",
-    "namePl": "Wyskok do przysiadu z klęku",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Plyometric",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "glutes"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "hamstrings",
-      "quadriceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Kneeling Single-Arm High Pulley Row",
     "namePl": "Wiosłowanie na wyciągu górnym jednorącz klęcząc",
     "aliases": [],
@@ -10068,28 +9522,6 @@
     "unilateral": true,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Kneeling Squat",
-    "namePl": "Przysiad w klęku ze sztangą",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "glutes"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "hamstrings",
-      "lower back"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Landmine 180's",
@@ -10453,27 +9885,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Linear 3-Part Start Technique",
-    "namePl": "Technika startu w trzech fazach (sprint)",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Plyometric",
-    "equipment": "other",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "quadriceps"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Linear Acceleration Wall Drill",
     "namePl": "Ćwiczenie przyspieszenia przy ścianie (sprint)",
     "aliases": [],
@@ -10516,34 +9927,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Log Lift",
-    "namePl": "Wyciskanie kłody",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "chest",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "upper back",
-      "quadriceps",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "London Bridges",
@@ -10785,42 +10168,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 2
-  },
-  {
-    "nameEn": "Lying Face Down Plate Neck Resistance",
-    "namePl": "Opór szyi z talerzem leżąc przodem",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "traps"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Lying Face Up Plate Neck Resistance",
-    "namePl": "Opór szyi z talerzem leżąc tyłem",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "traps"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Lying High Bench Barbell Curl",
@@ -11178,30 +10525,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Muscle Snatch",
-    "namePl": "Rwanie siłowe bez podsiadu",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Muscle Up",
     "namePl": "Wejście siłowe",
     "aliases": [],
@@ -11315,27 +10638,6 @@
     "unilateral": false,
     "usesBodyweight": true,
     "importance": 3
-  },
-  {
-    "nameEn": "Neck Press",
-    "namePl": "Wyciskanie sztangi do szyi",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "horizontal",
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "chest"
-    ],
-    "secondaryMuscles": [
-      "shoulders",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Oblique Crunches",
@@ -11616,75 +10918,6 @@
     "importance": 3
   },
   {
-    "nameEn": "One-Arm Kettlebell Snatch",
-    "namePl": "Rwanie kettlebell jednorącz",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "horizontal",
-    "trainingType": "Power",
-    "equipment": "kettlebell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": true,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "One-Arm Kettlebell Split Jerk",
-    "namePl": "Podrzut kettlebell jednorącz z wykrokiem",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "kettlebell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "glutes",
-      "hamstrings",
-      "quadriceps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": true,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "One-Arm Kettlebell Split Snatch",
-    "namePl": "Rwanie kettlebell jednorącz z wykrokiem",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "horizontal",
-    "trainingType": "Power",
-    "equipment": "kettlebell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "hamstrings",
-      "quadriceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": true,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "One-Arm Kettlebell Swings",
     "namePl": "Wymachy kettlebell jednorącz",
     "aliases": [],
@@ -11840,28 +11073,6 @@
     "importance": 3
   },
   {
-    "nameEn": "One Arm Chin-Up",
-    "namePl": "Podciąganie jednorącz",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "horizontal",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "upper back"
-    ],
-    "secondaryMuscles": [
-      "biceps",
-      "forearms",
-      "lats"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": true,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "One Arm Dumbbell Bench Press",
     "namePl": "Wyciskanie hantli na ławce płaskiej jednorącz",
     "aliases": [
@@ -11999,29 +11210,6 @@
     "mechanic": "compound",
     "level": "advanced",
     "unilateral": true,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Open Palm Kettlebell Clean",
-    "namePl": "Zarzut kettlebell otwartą dłonią",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "kettlebell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
     "usesBodyweight": false,
     "importance": 4
   },
@@ -12452,32 +11640,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Power Snatch",
-    "namePl": "Rwanie siłowe",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Power Snatch from Blocks",
     "namePl": "Rwanie siłowe z podestów",
     "aliases": [],
@@ -12503,32 +11665,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Power Stairs",
-    "namePl": "Wnoszenie ciężaru po schodach (strongman)",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "adductors",
-      "calves",
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Preacher Hammer Dumbbell Curl",
@@ -12677,28 +11813,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Push Press - Behind the Neck",
-    "namePl": "Wyciskanie sztangi zza głowy z podbiciem",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "quadriceps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Push Up to Side Plank",
@@ -12853,30 +11967,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Reverse Band Bench Press",
-    "namePl": "Wyciskanie sztangi na ławce z gumami odciążającymi",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "triceps"
-    ],
-    "secondaryMuscles": [
-      "chest",
-      "forearms",
-      "lats",
-      "upper back",
-      "shoulders"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Reverse Band Box Squat",
     "namePl": "Przysiad do skrzyni z gumami odciążającymi",
     "aliases": [],
@@ -12898,82 +11988,6 @@
     ],
     "mechanic": "compound",
     "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Reverse Band Deadlift",
-    "namePl": "Martwy ciąg z gumami odciążającymi",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "lower back"
-    ],
-    "secondaryMuscles": [
-      "abductors",
-      "adductors",
-      "calves",
-      "glutes",
-      "hamstrings",
-      "quadriceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Reverse Band Power Squat",
-    "namePl": "Przysiad siłowy z gumami odciążającymi",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "adductors",
-      "calves",
-      "glutes",
-      "hamstrings",
-      "lower back"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Reverse Band Sumo Deadlift",
-    "namePl": "Martwy ciąg sumo z gumami odciążającymi",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "abductors",
-      "adductors",
-      "calves",
-      "forearms",
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 4
@@ -13154,56 +12168,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Rickshaw Carry",
-    "namePl": "Spacer z rikszą (strongman)",
-    "aliases": [],
-    "pattern": "Core",
-    "subcategory": "carry",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "forearms"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "calves",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "quadriceps",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Rickshaw Deadlift",
-    "namePl": "Martwy ciąg z rikszą (strongman)",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Ring Dips",
@@ -13438,35 +12402,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 1
-  },
-  {
-    "nameEn": "Sandbag Load",
-    "namePl": "Ładowanie worka z piaskiem (strongman)",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "biceps",
-      "calves",
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "upper back",
-      "shoulders",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Scapular Pull-Up",
@@ -13787,24 +12722,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Seated Head Harness Neck Resistance",
-    "namePl": "Opór szyi z uprzężą siedząc",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "traps"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Seated Leg Tucks",
@@ -14505,24 +13422,6 @@
     "importance": 4
   },
   {
-    "nameEn": "Sled Overhead Triceps Extension",
-    "namePl": "Prostowanie ramion nad głową z saniami",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "triceps"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Sled Push",
     "namePl": "Pchanie sań",
     "aliases": [],
@@ -14547,24 +13446,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Sled Reverse Flye",
-    "namePl": "Odwrotne rozpiętki z saniami",
-    "aliases": [],
-    "pattern": "Pull",
-    "subcategory": "horizontal",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [],
-    "mechanic": "isolation",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Sled Row",
     "namePl": "Wiosłowanie z saniami",
     "aliases": [],
@@ -14584,30 +13465,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Sledgehammer Swings",
-    "namePl": "Uderzenia młotem w oponę",
-    "aliases": [],
-    "pattern": "Core",
-    "subcategory": null,
-    "trainingType": "Plyometric",
-    "equipment": "other",
-    "primaryMuscles": [
-      "core"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "forearms",
-      "lats",
-      "upper back",
-      "shoulders"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Smith Incline Shoulder Raise",
@@ -14709,30 +13566,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 2
-  },
-  {
-    "nameEn": "Smith Machine Hang Power Clean",
-    "namePl": "Zarzut siłowy ze zwisu na suwnicy Smitha",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "machine",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Smith Machine Hip Raise",
@@ -14857,27 +13690,6 @@
     "importance": 2
   },
   {
-    "nameEn": "Smith Machine Stiff-Legged Deadlift",
-    "namePl": "Martwy ciąg na prostych nogach na suwnicy Smitha",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "machine",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "glutes",
-      "lower back"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Smith Machine Upright Row",
     "namePl": "Podciąganie sztangi wzdłuż tułowia na suwnicy Smitha",
     "aliases": [],
@@ -14948,30 +13760,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Snatch Balance",
-    "namePl": "Wejście pod sztangę do rwania",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "glutes",
-      "hamstrings",
-      "shoulders",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Snatch Deadlift",
     "namePl": "Martwy ciąg chwytem do rwania",
     "aliases": [],
@@ -15039,33 +13827,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Snatch from Blocks",
-    "namePl": "Rwanie sztangi z podestów",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "shoulders",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Speed Band Overhead Triceps",
@@ -15245,33 +14006,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Split Snatch",
-    "namePl": "Rwanie sztangi z wykrokiem",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Power",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "forearms",
-      "glutes",
-      "lower back",
-      "quadriceps",
-      "shoulders",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Split Squat with Dumbbells",
     "namePl": "Przysiad w wykroku z hantlami",
     "aliases": [],
@@ -15339,30 +14073,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Squat with Chains",
-    "namePl": "Przysiad ze sztangą z łańcuchami",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "adductors",
-      "calves",
-      "glutes",
-      "hamstrings",
-      "lower back"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Squat with Plate Movers",
@@ -15472,26 +14182,6 @@
     "importance": 2
   },
   {
-    "nameEn": "Standing Barbell Press Behind Neck",
-    "namePl": "Wyciskanie sztangi zza głowy stojąc",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Standing Bent-Over One-Arm Dumbbell Triceps Extension",
     "namePl": "Prostowanie ramienia z hantlem w opadzie stojąc jednorącz",
     "aliases": [],
@@ -15546,26 +14236,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Standing Bradford Press",
-    "namePl": "Wyciskanie Bradforda stojąc",
-    "aliases": [],
-    "pattern": "Push",
-    "subcategory": "vertical",
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "shoulders"
-    ],
-    "secondaryMuscles": [
-      "triceps"
-    ],
-    "mechanic": "compound",
-    "level": "beginner",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Standing Cable Chest Press",
@@ -16354,33 +15024,6 @@
     "importance": 2
   },
   {
-    "nameEn": "Sumo Deadlift with Chains",
-    "namePl": "Martwy ciąg sumo z łańcuchami",
-    "aliases": [],
-    "pattern": "HD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "hamstrings"
-    ],
-    "secondaryMuscles": [
-      "abductors",
-      "adductors",
-      "forearms",
-      "glutes",
-      "lower back",
-      "upper back",
-      "quadriceps",
-      "traps"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Supine Chest Throw",
     "namePl": "Rzut piłką lekarską sprzed klatki leżąc",
     "aliases": [],
@@ -16610,34 +15253,6 @@
       "shoulders"
     ],
     "mechanic": "isolation",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
-    "nameEn": "Tire Flip",
-    "namePl": "Przewracanie opony",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "chest",
-      "forearms",
-      "glutes",
-      "hamstrings",
-      "lower back",
-      "shoulders",
-      "traps",
-      "triceps"
-    ],
-    "mechanic": "compound",
     "level": "intermediate",
     "unilateral": false,
     "usesBodyweight": false,
@@ -17112,28 +15727,6 @@
     "importance": 3
   },
   {
-    "nameEn": "Weighted Sissy Squat",
-    "namePl": "Przysiad syzyfa z obciążeniem",
-    "aliases": [],
-    "pattern": "KD",
-    "subcategory": null,
-    "trainingType": "Strength",
-    "equipment": "barbell",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "calves",
-      "glutes",
-      "hamstrings"
-    ],
-    "mechanic": "compound",
-    "level": "advanced",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
-  },
-  {
     "nameEn": "Weighted Sit-Ups - With Bands",
     "namePl": "Siady z leżenia z gumą",
     "aliases": [],
@@ -17420,32 +16013,6 @@
     "unilateral": false,
     "usesBodyweight": false,
     "importance": 3
-  },
-  {
-    "nameEn": "Yoke Walk",
-    "namePl": "Spacer z jarzmem",
-    "aliases": [],
-    "pattern": "Core",
-    "subcategory": "carry",
-    "trainingType": "Strength",
-    "equipment": "other",
-    "primaryMuscles": [
-      "quadriceps"
-    ],
-    "secondaryMuscles": [
-      "core",
-      "abductors",
-      "adductors",
-      "calves",
-      "glutes",
-      "hamstrings",
-      "lower back"
-    ],
-    "mechanic": "compound",
-    "level": "intermediate",
-    "unilateral": false,
-    "usesBodyweight": false,
-    "importance": 4
   },
   {
     "nameEn": "Zottman Curl",

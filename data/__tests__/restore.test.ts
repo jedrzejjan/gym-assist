@@ -95,7 +95,7 @@ test('export then restore gives identical tables, and counts clients, finished s
     expect.objectContaining({ role: 'secondary' }),
   );
   expect(after.tables.app_settings).toContainEqual(
-    expect.objectContaining({ key: 'library.version', value: '2' }),
+    expect.objectContaining({ key: 'library.version', value: '3' }),
   );
   expect(withoutBackupSettings(after.tables.app_settings)).toEqual(
     withoutBackupSettings(file.tables.app_settings),

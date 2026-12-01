@@ -34,7 +34,7 @@ test('exportAll has every schema table and the schemaVersion from the journal', 
   expect(SCHEMA_VERSION).toBe(journal.entries.length);
   expect(file.schemaVersion).toBe(journal.entries.length);
   expect(Object.keys(file.tables).sort()).toEqual(schemaTables);
-  expect(file.tables.exercises).toHaveLength(831);
+  expect(file.tables.exercises).toHaveLength(769);
   expect(file.tables.exercise_aliases).not.toHaveLength(0);
   expect(SCHEMA_VERSION).toBe(4);
   expect(file.tables.clients).toEqual([expect.objectContaining({ firstName: 'Anna' })]);

@@ -28,7 +28,7 @@ function library() {
 test('the list starts with the most common exercises, A to Z, cardio included', () => {
   const db = library();
   const all = listExercises(db, {});
-  expect(all).toHaveLength(831);
+  expect(all).toHaveLength(769);
   expect(names(all.slice(0, 3))).toEqual([
     'Back Squat',
     'Band hop forward and backward',
@@ -94,12 +94,12 @@ test('an old app name finds the renamed exercise', () => {
 test('the pattern and subcategory filters; "other" means no subcategory', () => {
   const db = library();
   const push = listExercises(db, { pattern: 'Push' });
-  expect(push).toHaveLength(251);
+  expect(push).toHaveLength(232);
   const vertical = listExercises(db, { pattern: 'Push', subcategory: 'vertical' });
-  expect(vertical).toHaveLength(92);
+  expect(vertical).toHaveLength(81);
   expect(vertical.every((e) => e.subcategory === 'vertical')).toBe(true);
   const other = listExercises(db, { pattern: 'Push', subcategory: 'other' });
-  expect(other).toHaveLength(73);
+  expect(other).toHaveLength(67);
   expect(other.every((e) => e.pattern === 'Push' && e.subcategory === null)).toBe(true);
 });
 
@@ -123,7 +123,7 @@ test('getExercise returns the detail: muscles by role, sides, level, aliases', (
 
 test('countByPattern counts the 5 patterns; cardio is not one', () => {
   const db = library();
-  expect(countByPattern(db)).toEqual({ KD: 160, HD: 106, Push: 251, Pull: 203, Core: 95 });
+  expect(countByPattern(db)).toEqual({ KD: 148, HD: 89, Push: 232, Pull: 193, Core: 91 });
 });
 
 test('allExerciseNames lists English names and aliases', () => {
@@ -179,7 +179,7 @@ test('addCustomExercise refuses a name or an alias that exists, ignoring case an
   expect(() => addCustomExercise(db, { ...dips, nameEn: 'My  Ring   Dips' })).toThrow(
     DuplicateNameError,
   );
-  expect(countExercises(db)).toBe(832);
+  expect(countExercises(db)).toBe(770);
 });
 
 test('a cardio exercise is saved with no pattern or subcategory', () => {
