@@ -55,7 +55,7 @@ Things the user moved to the backlog stay out of the MVP: editing and deleting c
 ## Working on a ticket
 
 1. Read `docs/plans/INDEX.md`, then the ticket's `plan.md`, not the Jira ticket. If the ticket has no plan, use its `docs/plans/BACKLOG.md` entry or Jira, and plan it first. Ask the user about anything unclear.
-2. Write the plan in the repo, not in a Jira comment: `docs/plans/NNN-short-name/plan.md` (why, what, Definition of Done, the steps), `steps/NN-short-name.md` (one step's how) and `history.md` (changes and why). Jira gets at most a pointer to the plan. Create sub-tasks if they help show the split.
+2. Write the plan in the repo, not in a Jira comment: `docs/plans/NNN-short-name/plan.md` (why, what, Definition of Done, the steps), `steps/NN-short-name.md` (one step's how) and `history.md` (changes and why). Jira gets at most a pointer to the plan. A plan can be small (plan.md only), and a step can say "consult the user". A new plan goes to `main` in its own `docs(plans)` pull request (see "Plans") before the work branch is created. Create sub-tasks if they help show the split.
 3. Move the ticket to In Progress. Create a branch named `<type>/GYM-<n>-short-name`.
 4. Write tests first, then the code.
 5. Open a pull request titled `<type>(<scope>): GYM-<n> <ticket name>`. The title becomes the squash commit. The description has three parts:
@@ -96,7 +96,7 @@ Things the user moved to the backlog stay out of the MVP: editing and deleting c
 - Never create accounts. The user creates the GitHub, Jira, Expo, Penpot and Google Play accounts and authorises each MCP connection.
 - Never run an EAS build unless the user asks.
 - Don't commit the user's personal training data (the legacy CSV files). Tests use small anonymised samples.
-- Keep the MVP scope small. Put new ideas in the Jira backlog, don't build them.
+- Keep the MVP scope small. Put new ideas in `docs/plans/BACKLOG.md` and the Jira backlog, don't build them.
 
 ## Coaching
 
