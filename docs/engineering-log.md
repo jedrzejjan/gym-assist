@@ -12,6 +12,11 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-12-04: Plans live in the repo, in `docs/plans/` (GYM-188)
+- **Decision (owner):** plans and their steps move from Jira comments to `docs/plans/`: `INDEX.md` → `NNN-short-name/plan.md` → `steps/`, plus `history.md`, `archive/` and `BACKLOG.md`. The plan file and a BACKLOG entry win over Jira; Jira mirrors them. A new session reads the INDEX first, so "work on GYM-n" is enough.
+- **Merge rules:** a planning session opens one `docs(plans)` PR, which merges on green CI without the review subagent. A plan is archived only after its work PR is merged; IDs are never reused.
+- **What the review caught:** CLAUDE.md still sent new ideas only to the Jira backlog, and didn't say a new plan must be merged before the work branch. Both fixed before merge.
+
 ### 2026-12-01: A smaller library, hidden exercises and the trainer's importance (GYM-156)
 - **Decisions (owner):** the owner went through the 101 importance-4 exercises on a checklist and removed 62, so the library goes from 831 to 769. The full 831 list stays in the repo, byte for byte (`data/seed/archive/exercises-831.json`), so any exercise can come back in a small update; there's no restore screen. The removed names are a committed list that `build-seed.mjs` skips, so a rebuild can't bring them back. On the phone, a one-time step (library v3) deletes them, except any that is logged, has a 1RM or is starred.
 - **Hide and importance:** hidden is its own column (`is_hidden`, migration 0004, schema 5), like favourites, not importance 5. Hidden exercises leave the choose lists, the pattern counts and search; the Library shows them with "Show hidden". The library sync never updates an existing row, so hidden, importance and favourites survive updates; a test pins that down.
@@ -168,6 +173,11 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 - **Why:** one story, one reviewable PR. The split is by what the user can do, not by technical layer.
 
 ## Incidents and bugs
+
+### 2026-12-04: CI red again after Expo patch releases (GYM-189, blocked GYM-188)
+- **What:** `npm run doctor` failed on `main` and PR #64 after Expo released `expo` 58.1.1, `expo-router` 58.0.34 and `expo-file-system` 58.0.16. The fourth time this drift has blocked every PR.
+- **Fix:** `npx expo install --fix` in its own PR (#65), merged first; #64 was rebased on it. The lockfile also moved `@expo/metro` to 58.1.0, so a Metro bundle on the phone is worth checking before the next EAS build.
+- **Still open:** GYM-38 (make `expo-doctor` advisory) and GYM-43 (Expo upgrade routine).
 
 ### 2026-11-29: CI red again after Expo upstream releases (GYM-159, after GYM-101 and GYM-150)
 - **What:** `npm run doctor` failed on PR #53 because Expo released `expo` 58.1.0 and five patch versions. Nothing in our code changed. It's the third time this kind of drift has blocked every PR.
