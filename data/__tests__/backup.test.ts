@@ -34,9 +34,9 @@ test('exportAll has every schema table and the schemaVersion from the journal', 
   expect(SCHEMA_VERSION).toBe(journal.entries.length);
   expect(file.schemaVersion).toBe(journal.entries.length);
   expect(Object.keys(file.tables).sort()).toEqual(schemaTables);
-  expect(file.tables.exercises).toHaveLength(831);
+  expect(file.tables.exercises).toHaveLength(769);
   expect(file.tables.exercise_aliases).not.toHaveLength(0);
-  expect(SCHEMA_VERSION).toBe(4);
+  expect(SCHEMA_VERSION).toBe(5);
   expect(file.tables.clients).toEqual([expect.objectContaining({ firstName: 'Anna' })]);
   expect(Number.isNaN(Date.parse(file.exportedAt))).toBe(false);
 });
@@ -95,6 +95,20 @@ test('a backup carries is_favourite (GYM-107)', () => {
     (r) => r.id === first.id,
   );
   expect(row?.isFavourite).toBe(true);
+});
+
+test('a backup carries is_hidden and importance (GYM-156)', () => {
+  const db = seededTestDb();
+  const [first] = db.select().from(schema.exercises).all();
+  db.update(schema.exercises)
+    .set({ isHidden: true, importance: 4 })
+    .where(eq(schema.exercises.id, first.id))
+    .run();
+  const file = exportAll(db);
+  const row = (
+    file.tables.exercises as { id: string; isHidden: boolean; importance: number }[]
+  ).find((r) => r.id === first.id);
+  expect(row).toMatchObject({ isHidden: true, importance: 4 });
 });
 
 test('a backup carries the exercise note (GYM-155)', () => {

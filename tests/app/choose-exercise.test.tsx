@@ -94,11 +94,11 @@ test('choose by pattern: 5 patterns with counts; Knee dominant → Back Squat op
   await press('By pattern');
   expect(screen.getByText('Choose by pattern')).toBeTruthy();
   for (const [name, count] of [
-    ['Knee dominant', '160 exercises'],
-    ['Hip dominant', '106 exercises'],
-    ['Push', '251 exercises'],
-    ['Pull', '203 exercises'],
-    ['Core', '95 exercises'],
+    ['Knee dominant', '148 exercises'],
+    ['Hip dominant', '89 exercises'],
+    ['Push', '232 exercises'],
+    ['Pull', '193 exercises'],
+    ['Core', '91 exercises'],
   ]) {
     expect(screen.getByRole('button', { name: `${name}, ${count}` })).toBeTruthy();
   }

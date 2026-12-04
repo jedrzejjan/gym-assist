@@ -10,17 +10,30 @@ import {
   TRAINING_TYPES,
 } from '../../domain/catalogue';
 import { foldName } from '../exercises';
-import { SEED_EXERCISES, SEED_VERSION } from '../seed/exercises';
+import { REMOVED_IN_V3, SEED_EXERCISES, SEED_VERSION } from '../seed/exercises';
+import { ARCHIVE_831 } from '../testing/archive831';
 import { V1_SEED_NAMES } from '../testing/exercisesV1';
 
-test('831 exercises, split by pattern as in the owner library', () => {
-  expect(SEED_VERSION).toBe(2);
-  expect(SEED_EXERCISES).toHaveLength(831);
+test('769 exercises at version 3, split by pattern', () => {
+  expect(SEED_VERSION).toBe(3);
+  expect(SEED_EXERCISES).toHaveLength(769);
   const count = (p: string | null) => SEED_EXERCISES.filter((e) => e.pattern === p).length;
   expect([count('KD'), count('HD'), count('Push'), count('Pull'), count('Core')]).toEqual([
-    160, 106, 251, 203, 95,
+    148, 89, 232, 193, 91,
   ]);
   expect(count(null)).toBe(16);
+});
+
+test('the seed is the 831 archive minus exactly the 62 removed exercises, nothing else changed (GYM-156)', () => {
+  expect(ARCHIVE_831).toHaveLength(831);
+  expect(REMOVED_IN_V3).toHaveLength(62);
+  const removed = new Set(REMOVED_IN_V3);
+  for (const name of REMOVED_IN_V3) {
+    expect(ARCHIVE_831.find((e) => e.nameEn === name)?.importance).toBe(4);
+  }
+  expect(SEED_EXERCISES).toEqual(ARCHIVE_831.filter((e) => !removed.has(e.nameEn)));
+  // 39 of the 101 importance-4 exercises were kept by the owner.
+  expect(SEED_EXERCISES.filter((e) => e.importance === 4)).toHaveLength(39);
 });
 
 test('every value is one of the fixed lists', () => {

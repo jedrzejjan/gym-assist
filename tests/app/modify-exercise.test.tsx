@@ -116,7 +116,7 @@ test('saving creates a custom copy, importance 1, with the hidden properties; th
   await fireEvent.changeText(screen.getByLabelText('English name *'), 'Lateral Raise Lean-Away');
   await fireEvent.press(saveAsNew());
 
-  expect(countExercises(db)).toBe(832);
+  expect(countExercises(db)).toBe(770);
   const copy = listExercises(db, { search: 'Lateral Raise Lean-Away' })[0];
   expect(copy.id).not.toBe(originalId);
   expect(getExercise(db, copy.id)).toMatchObject({
@@ -158,7 +158,7 @@ test("a name that is another exercise's alias saves nothing and says so", async 
   await fireEvent.changeText(screen.getByLabelText('English name *'), 'military PRESS');
   await fireEvent.press(saveAsNew());
   expect(screen.getByText('An exercise with this name already exists')).toBeTruthy();
-  expect(countExercises(db)).toBe(831);
+  expect(countExercises(db)).toBe(769);
   expect(listSessionExercises(db, sid)).toEqual([]);
 });
 

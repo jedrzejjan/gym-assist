@@ -191,7 +191,7 @@ test('exercises carry the v2 properties; category is gone (GYM-144)', () => {
   );
   expect(cols).not.toContain('category');
   expect(columns(db, 'exercise_muscles')).toContain('role');
-  expect(SCHEMA_VERSION).toBe(4);
+  expect(SCHEMA_VERSION).toBe(5);
 });
 
 test('a cardio exercise has no pattern; defaults: bilateral, importance 1, primary muscle', () => {
@@ -300,5 +300,24 @@ test('migration 0003 keeps every session exercise and its sets, with no note (GY
   )!;
   expect(row).toMatchObject({ id: 'se1', session_id: 's1', exercise_id: 'e1', note: null });
   expect(count(db, 'sets')).toBe(1);
+  expect(sqlite.pragma('foreign_key_check')).toEqual([]);
+});
+
+test('migration 0004 keeps every exercise, favourite and importance, not hidden (GYM-156)', () => {
+  const { db, sqlite, migrateRest } = createTestDbAt(4);
+  addClient(db, 'c1');
+  addExercise(db, 'e1', 'Overhead Press');
+  db.run(sql`UPDATE exercises SET is_favourite = 1, importance = 3 WHERE id = 'e1'`);
+  addSession(db, 's1', 'c1', 'finished');
+  db.run(
+    sql`INSERT INTO session_exercises (id, session_id, exercise_id, position, updated_at)
+        VALUES ('se1', 's1', 'e1', 1, ${NOW})`,
+  );
+
+  migrateRest();
+
+  const row = db.get<Record<string, unknown>>(sql`SELECT * FROM exercises WHERE id = 'e1'`)!;
+  expect(row).toMatchObject({ id: 'e1', is_favourite: 1, importance: 3, is_hidden: 0 });
+  expect(count(db, 'session_exercises')).toBe(1);
   expect(sqlite.pragma('foreign_key_check')).toEqual([]);
 });

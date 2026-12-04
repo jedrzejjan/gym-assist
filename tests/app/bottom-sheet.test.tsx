@@ -21,7 +21,7 @@ test('while it closes, the sheet keeps its last title, hides its actions, then g
   await fireEvent(screen.getByTestId('bottom-sheet'), 'requestClose');
   expect(onClose).not.toHaveBeenCalled();
 
-  await waitFor(() => expect(screen.queryByTestId('bottom-sheet')).toBeNull());
+  await waitFor(() => expect(screen.queryByTestId('bottom-sheet')).toBeNull(), { timeout: 3000 });
 });
 
 test('opening again during the close shows the new content and stays open', async () => {

@@ -1,6 +1,6 @@
 // Installing and upgrading the exercise library at start-up (spec section 5, Seed; GYM-149).
 // data/db/open.ts calls syncLibrary in one transaction after the migrations, every start.
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 
 import { foldName, planLibraryUpgrade } from '../domain/library';
 import {
@@ -12,7 +12,7 @@ import {
   sessions,
 } from './schema';
 import type { SeedExercise } from './seed/exercises';
-import { SEED_VERSION } from './seed/exercises';
+import { REMOVED_IN_V3, SEED_VERSION } from './seed/exercises';
 import { getSetting, setSetting } from './settings';
 import { type DbOrTx, newId, nowIso } from './types';
 
@@ -21,6 +21,9 @@ export const LIBRARY_VERSION = 'library.version';
 
 /** The version that brought the 831-exercise library: only phones below it get the one-time upgrade. */
 export const LIBRARY_V2 = 2;
+
+/** The version that removed 62 rarely used exercises (GYM-156): phones on v2 delete them once. */
+export const LIBRARY_V3 = 3;
 
 /** SQLite's limit on bound variables: insert and delete in chunks so 831 rows can't hit it. */
 const CHUNK = 100;
@@ -37,6 +40,8 @@ export type SyncResult = {
   dropped: number;
   inserted: number;
   sessionsDeleted: number;
+  /** Library exercises removed by the v3 step (GYM-156). */
+  removed: number;
 };
 
 /**
@@ -45,22 +50,67 @@ export type SyncResult = {
  * stay); exercises with no match are deleted with their session exercises, sets and 1RMs, and a
  * session left with no exercises goes too (owner rules, GYM-149); the rest of the library is
  * inserted. At the seed's version it only adds library exercises whose names are all free, so
- * nothing the trainer made is ever touched again. Run it inside one transaction.
+ * nothing the trainer made is ever touched again. A phone on v2 moving to v3 or later first
+ * deletes the exercises the owner removed (`removed`), except any the trainer logged, gave a 1RM
+ * or starred (GYM-156). Existing rows are never updated, so the trainer's importance, hidden and
+ * favourite settings survive every update. Run it inside one transaction.
  */
 export function syncLibrary(
   db: DbOrTx,
   seed: SeedExercise[],
   seedVersion: number = SEED_VERSION,
+  removed: readonly string[] = REMOVED_IN_V3,
 ): SyncResult {
   const version = Number(getSetting(db, LIBRARY_VERSION) ?? '1');
   // The destructive upgrade belongs to v1 → v2 only: a later seed version only adds exercises,
   // so custom exercises made since v2 are never deleted (review finding, GYM-144).
-  const result =
-    version < LIBRARY_V2
-      ? upgrade(db, seed)
-      : { ...addNew(db, seed), mapped: 0, merged: 0, dropped: 0, sessionsDeleted: 0 };
+  if (version < LIBRARY_V2) {
+    const result = { ...upgrade(db, seed), removed: 0 };
+    if (version < seedVersion) setSetting(db, LIBRARY_VERSION, String(seedVersion));
+    return result;
+  }
+  const removedCount =
+    version < LIBRARY_V3 && seedVersion >= LIBRARY_V3 ? removeUnused(db, removed) : 0;
+  const result = {
+    ...addNew(db, seed),
+    mapped: 0,
+    merged: 0,
+    dropped: 0,
+    sessionsDeleted: 0,
+    removed: removedCount,
+  };
   if (version < seedVersion) setSetting(db, LIBRARY_VERSION, String(seedVersion));
   return result;
+}
+
+/**
+ * Deletes the built-in exercises with these English names that the trainer never used: not in
+ * any session (drafts included), with no 1RM and not starred (GYM-156). Returns how many went.
+ */
+function removeUnused(db: DbOrTx, names: readonly string[]): number {
+  if (names.length === 0) return 0;
+  const wanted = new Set(names.map(foldName));
+  const used = new Set([
+    ...db
+      .select({ id: sessionExercises.exerciseId })
+      .from(sessionExercises)
+      .all()
+      .map((r) => r.id),
+    ...db
+      .select({ id: oneRepMaxes.exerciseId })
+      .from(oneRepMaxes)
+      .all()
+      .map((r) => r.id),
+  ]);
+  const ids = db
+    .select({ id: exercises.id, nameEn: exercises.nameEn })
+    .from(exercises)
+    .where(and(eq(exercises.isCustom, false), eq(exercises.isFavourite, false)))
+    .all()
+    .filter((e) => wanted.has(foldName(e.nameEn)) && !used.has(e.id))
+    .map((e) => e.id);
+  for (const part of chunks(ids)) db.delete(exercises).where(inArray(exercises.id, part)).run(); // muscles and aliases cascade
+  return ids.length;
 }
 
 function existingWithAliases(db: DbOrTx) {
@@ -77,7 +127,7 @@ function existingWithAliases(db: DbOrTx) {
   return rows.map((r) => ({ ...r, aliases: aliasesOf.get(r.id) ?? [] }));
 }
 
-function upgrade(db: DbOrTx, seed: SeedExercise[]): SyncResult {
+function upgrade(db: DbOrTx, seed: SeedExercise[]): Omit<SyncResult, 'removed'> {
   const existing = existingWithAliases(db);
   const plan = planLibraryUpgrade(existing, seed);
   mergeExercises(db, plan.merge);

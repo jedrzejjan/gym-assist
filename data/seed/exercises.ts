@@ -11,6 +11,7 @@ import type {
   TrainingType,
 } from '../../domain/catalogue';
 import seed from './exercises.json';
+import removedV3 from './removed-v3.json';
 
 export type SeedExercise = {
   nameEn: string;
@@ -32,8 +33,19 @@ export type SeedExercise = {
   importance: 1 | 2 | 3 | 4;
 };
 
-/** The library version this seed brings. Phones below it get the one-time upgrade (syncLibrary). */
-export const SEED_VERSION = 2;
+/**
+ * The library version this seed brings (syncLibrary). 2: the 831-exercise library (GYM-149).
+ * 3: 62 rarely used exercises removed by the owner (GYM-156); the 831 list is kept unchanged in
+ * archive/exercises-831.json.
+ */
+export const SEED_VERSION = 3;
+
+/**
+ * The English names of the 62 exercises removed in library v3 (GYM-156, the owner's checklist of
+ * 2026-12-01). scripts/build-seed.mjs leaves them out of the seed, and a phone on v2 deletes them
+ * once unless the trainer logged, rated (1RM) or starred them.
+ */
+export const REMOVED_IN_V3: readonly string[] = removedV3;
 
 // The generator validates every value against the fixed lists, and data/__tests__/seed.test.ts
 // checks the committed file again, so the cast only restores the literal types JSON loses.

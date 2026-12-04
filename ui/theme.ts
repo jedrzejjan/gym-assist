@@ -11,6 +11,7 @@ export const colors = {
   warning: '#FEF3C7',
   star: '#F59E0B', // the favourite ★ (GYM-107)
   scrim: '#94A3B880', // muted at 50%: the dimmed area behind a sheet (GYM-167)
+  blue: '#2563EB', // the eye icons and "Unhide exercise" (GYM-156)
 };
 
 export const fonts = {

@@ -12,6 +12,8 @@ import {
   listExercises,
   type NewExercise,
   setFavourite,
+  setHidden,
+  setImportance,
 } from '../exercises';
 import { exercises } from '../schema';
 import { eq } from 'drizzle-orm';
@@ -28,7 +30,7 @@ function library() {
 test('the list starts with the most common exercises, A to Z, cardio included', () => {
   const db = library();
   const all = listExercises(db, {});
-  expect(all).toHaveLength(831);
+  expect(all).toHaveLength(769);
   expect(names(all.slice(0, 3))).toEqual([
     'Back Squat',
     'Band hop forward and backward',
@@ -94,12 +96,12 @@ test('an old app name finds the renamed exercise', () => {
 test('the pattern and subcategory filters; "other" means no subcategory', () => {
   const db = library();
   const push = listExercises(db, { pattern: 'Push' });
-  expect(push).toHaveLength(251);
+  expect(push).toHaveLength(232);
   const vertical = listExercises(db, { pattern: 'Push', subcategory: 'vertical' });
-  expect(vertical).toHaveLength(92);
+  expect(vertical).toHaveLength(81);
   expect(vertical.every((e) => e.subcategory === 'vertical')).toBe(true);
   const other = listExercises(db, { pattern: 'Push', subcategory: 'other' });
-  expect(other).toHaveLength(73);
+  expect(other).toHaveLength(67);
   expect(other.every((e) => e.pattern === 'Push' && e.subcategory === null)).toBe(true);
 });
 
@@ -123,7 +125,7 @@ test('getExercise returns the detail: muscles by role, sides, level, aliases', (
 
 test('countByPattern counts the 5 patterns; cardio is not one', () => {
   const db = library();
-  expect(countByPattern(db)).toEqual({ KD: 160, HD: 106, Push: 251, Pull: 203, Core: 95 });
+  expect(countByPattern(db)).toEqual({ KD: 148, HD: 89, Push: 232, Pull: 193, Core: 91 });
 });
 
 test('allExerciseNames lists English names and aliases', () => {
@@ -179,7 +181,7 @@ test('addCustomExercise refuses a name or an alias that exists, ignoring case an
   expect(() => addCustomExercise(db, { ...dips, nameEn: 'My  Ring   Dips' })).toThrow(
     DuplicateNameError,
   );
-  expect(countExercises(db)).toBe(832);
+  expect(countExercises(db)).toBe(770);
 });
 
 test('a cardio exercise is saved with no pattern or subcategory', () => {
@@ -234,6 +236,53 @@ test('listExercises order is unchanged by favourites', () => {
   const before = listExercises(db, { pattern: 'Push' }).map((e) => e.id);
   setFavourite(db, exerciseId(db, 'Lateral Raise'), true);
   expect(listExercises(db, { pattern: 'Push' }).map((e) => e.id)).toEqual(before);
+});
+
+// Hidden and importance (GYM-156)
+test('a hidden exercise leaves the lists and the pattern counts; includeHidden brings it back', () => {
+  const db = library();
+  const id = exerciseId(db, 'Lateral Raise');
+  const pushBefore = countByPattern(db).Push;
+  const before = updatedAt(db, id);
+
+  setHidden(db, id, true);
+
+  expect(updatedAt(db, id) > before).toBe(true);
+  expect(listExercises(db, {}).some((e) => e.id === id)).toBe(false);
+  expect(listExercises(db, { pattern: 'Push' }).some((e) => e.id === id)).toBe(false);
+  expect(listExercises(db, { search: 'lateral raise' }).some((e) => e.id === id)).toBe(false);
+  expect(countByPattern(db).Push).toBe(pushBefore - 1);
+  const shown = listExercises(db, { pattern: 'Push', includeHidden: true });
+  expect(shown.find((e) => e.id === id)!.isHidden).toBe(true);
+  expect(getExercise(db, id)!.isHidden).toBe(true); // details, history and progress still find it
+
+  setHidden(db, id, false);
+  expect(listExercises(db, {}).find((e) => e.id === id)!.isHidden).toBe(false);
+  expect(countByPattern(db).Push).toBe(pushBefore);
+});
+
+test('setImportance re-sorts the lists and bumps updated_at', () => {
+  const db = library();
+  const id = exerciseId(db, 'Lateral Raise'); // importance 1
+  const before = updatedAt(db, id);
+
+  setImportance(db, id, 4);
+
+  expect(updatedAt(db, id) > before).toBe(true);
+  const push = listExercises(db, { pattern: 'Push' });
+  expect(push.find((e) => e.id === id)!.importance).toBe(4);
+  const firstFour = push.findIndex((e) => e.importance === 4);
+  expect(push.findIndex((e) => e.id === id)).toBeGreaterThanOrEqual(firstFour);
+});
+
+test('setImportance accepts only 1 to 4; both setters refuse an unknown id', () => {
+  const db = library();
+  const id = exerciseId(db, 'Lateral Raise');
+  for (const bad of [0, 5, 2.5]) {
+    expect(() => setImportance(db, id, bad as 1)).toThrow('Importance must be 1, 2, 3 or 4');
+  }
+  expect(() => setImportance(db, 'nope', 2)).toThrow('No exercise nope');
+  expect(() => setHidden(db, 'nope', true)).toThrow('No exercise nope');
 });
 
 // Modify exercise copies the properties the form doesn't ask for (GYM-157)

@@ -1,7 +1,7 @@
 // Reading and adding exercises (spec section 5; GYM-144, GYM-149). The library has 831 rows:
 // lists read everything in three queries and filter, search and sort in JS, where Polish letters
 // fold properly (SQLite's lower() folds ASCII only).
-import { count, eq, isNotNull, sql } from 'drizzle-orm';
+import { and, count, eq, isNotNull, sql } from 'drizzle-orm';
 
 import {
   type Equipment,
@@ -14,6 +14,7 @@ import {
   subcategoryFits,
   type TrainingType,
 } from '../domain/catalogue';
+import { type Importance, IMPORTANCES } from '../domain/importance';
 import { foldName } from '../domain/library';
 import { exerciseAliases, exerciseMuscles, exercises } from './schema';
 import { type DbOrTx, newId, nowIso } from './types';
@@ -33,6 +34,8 @@ export type ExerciseListItem = {
   isCustom: boolean;
   /** Starred by the trainer (GYM-107); the choose screens list these first. */
   isFavourite: boolean;
+  /** Hidden by the trainer (GYM-156): only the Library with "Show hidden" lists it. */
+  isHidden: boolean;
   /** The alias a search matched, when neither the English nor the Polish name did. */
   matchedAlias: string | null;
 };
@@ -92,6 +95,7 @@ function listItem(r: Row, primary: Muscle[], matchedAlias: string | null): Exerc
     usesBodyweight: r.usesBodyweight,
     isCustom: r.isCustom,
     isFavourite: r.isFavourite,
+    isHidden: r.isHidden,
     matchedAlias,
   };
 }
@@ -101,16 +105,23 @@ const byImportanceThenName = (a: ExerciseListItem, b: ExerciseListItem) =>
 
 /**
  * Exercises, optionally one pattern and one subcategory ('other' = none), optionally matching a
- * search in the English name, the Polish name or an alias (GYM-149). Order: with a search, names
- * that start with the text first; then importance (1 first); then the English name.
+ * search in the English name, the Polish name or an alias (GYM-149). Hidden exercises are left out
+ * unless `includeHidden` (the Library's "Show hidden", GYM-156). Order: with a search, names that
+ * start with the text first; then importance (1 first); then the English name.
  */
 export function listExercises(
   db: DbOrTx,
-  f: { pattern?: Pattern; subcategory?: Subcategory | 'other'; search?: string },
+  f: {
+    pattern?: Pattern;
+    subcategory?: Subcategory | 'other';
+    search?: string;
+    includeHidden?: boolean;
+  },
 ): ExerciseListItem[] {
   const search = f.search ? foldName(f.search) : '';
   const out: (ExerciseListItem & { starts: boolean })[] = [];
   for (const { row, muscles, aliases } of loadAll(db)) {
+    if (row.isHidden && !f.includeHidden) continue;
     if (f.pattern && row.pattern !== f.pattern) continue;
     if (f.subcategory === 'other' && row.subcategory !== null) continue;
     if (f.subcategory && f.subcategory !== 'other' && row.subcategory !== f.subcategory) continue;
@@ -153,13 +164,16 @@ export function countExercises(db: DbOrTx): number {
   return db.select({ n: count() }).from(exercises).get()!.n;
 }
 
-/** How many exercises each of the 5 patterns has (the "by pattern" list); cardio isn't one. */
+/**
+ * How many exercises each of the 5 patterns has (the "by pattern" list); cardio isn't one, and
+ * hidden exercises don't count (GYM-156).
+ */
 export function countByPattern(db: DbOrTx): Record<Pattern, number> {
   const counts = Object.fromEntries(PATTERNS.map((p) => [p, 0])) as Record<Pattern, number>;
   for (const r of db
     .select({ pattern: exercises.pattern, n: count() })
     .from(exercises)
-    .where(isNotNull(exercises.pattern))
+    .where(and(isNotNull(exercises.pattern), eq(exercises.isHidden, false)))
     .groupBy(exercises.pattern)
     .all()) {
     if (r.pattern! in counts) counts[r.pattern as Pattern] = r.n;
@@ -176,6 +190,37 @@ export function setFavourite(db: DbOrTx, id: string, favourite: boolean): void {
   const updated = db
     .update(exercises)
     .set({ isFavourite: favourite, updatedAt: nowIso() })
+    .where(eq(exercises.id, id))
+    .returning({ id: exercises.id })
+    .all();
+  if (updated.length === 0) throw new Error(`No exercise ${id}`);
+}
+
+/**
+ * Hides or shows an exercise in the choose lists and the Library (GYM-156) and bumps its
+ * `updated_at`. Call it inside one `mutate` from the screen, so the automatic backup runs.
+ */
+export function setHidden(db: DbOrTx, id: string, hidden: boolean): void {
+  updateOne(db, id, { isHidden: hidden });
+}
+
+/**
+ * Sets the trainer's importance (1 = most used, listed first; 4 = rarely used; GYM-156) and bumps
+ * `updated_at`. The library sync never changes it again.
+ */
+export function setImportance(db: DbOrTx, id: string, importance: Importance): void {
+  if (!IMPORTANCES.includes(importance)) throw new Error('Importance must be 1, 2, 3 or 4');
+  updateOne(db, id, { importance });
+}
+
+function updateOne(
+  db: DbOrTx,
+  id: string,
+  values: Partial<Pick<Row, 'isHidden' | 'importance'>>,
+): void {
+  const updated = db
+    .update(exercises)
+    .set({ ...values, updatedAt: nowIso() })
     .where(eq(exercises.id, id))
     .returning({ id: exercises.id })
     .all();

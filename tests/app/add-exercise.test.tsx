@@ -112,7 +112,7 @@ test('a name that exists, or is another name of an exercise, saves nothing', asy
   await fillRequired('military PRESS');
   await fireEvent.press(save());
   expect(screen.getByText('An exercise with this name already exists')).toBeTruthy();
-  expect(countExercises(db)).toBe(831);
+  expect(countExercises(db)).toBe(769);
   expect(mockRouter.back).not.toHaveBeenCalled();
 });
 

@@ -6,7 +6,13 @@
 import { sql } from 'drizzle-orm';
 
 import { createClient } from '../clients';
-import { countExercises, listExercises, setFavourite } from '../exercises';
+import {
+  countExercises,
+  listExercises,
+  setFavourite,
+  setHidden,
+  setImportance,
+} from '../exercises';
 import { syncLibrary } from '../library';
 import { currentOneRepMax, setOneRepMax } from '../progress';
 import { SEED_EXERCISES, SEED_VERSION } from '../seed/exercises';
@@ -74,8 +80,8 @@ test('the 22 kept exercises keep their ids, take the library name, and keep the 
 
   const result = syncLibrary(db, SEED_EXERCISES);
 
-  expect(result).toMatchObject({ mapped: 22, dropped: 1, inserted: 831 - 22 });
-  expect(countExercises(db)).toBe(831);
+  expect(result).toMatchObject({ mapped: 22, dropped: 1, inserted: 769 - 22 });
+  expect(countExercises(db)).toBe(769);
   // Renamed: the old name stays findable as an alias.
   expect(row(db, idOf('Overhand pull-up'))).toMatchObject({
     name_en: 'Pull-Up',
@@ -207,7 +213,7 @@ test('a custom exercise that has a library name is mapped, becomes built-in and 
     is_custom: 0,
     importance: 1,
   });
-  expect(countExercises(db)).toBe(831);
+  expect(countExercises(db)).toBe(769);
   expect(db.get<{ id: string }>(sql`SELECT id FROM sessions WHERE id = ${sid}`)).toBeDefined();
   expect(count(db, 'sets')).toBe(1);
   expect(currentOneRepMax(db, anna, idOf('push-up'))!.valueKg).toBe(90);
@@ -244,7 +250,7 @@ test('a custom exercise matching the same library exercise as a built-in one mer
   expect(moved.exercise_id).toBe(pullUp);
   expect(count(db, 'sets')).toBe(2);
   expect(currentOneRepMax(db, anna, pullUp)!.valueKg).toBe(95);
-  expect(countExercises(db)).toBe(831);
+  expect(countExercises(db)).toBe(769);
   expect(sqlite.pragma('foreign_key_check')).toEqual([]);
 });
 
@@ -276,9 +282,10 @@ test('later starts change nothing, and an exercise added after the upgrade stays
     dropped: 0,
     inserted: 0,
     sessionsDeleted: 0,
+    removed: 0,
   });
   expect(row(db, 'mine')).toBeDefined();
-  expect(countExercises(db)).toBe(832);
+  expect(countExercises(db)).toBe(770);
 });
 
 test('a later library version never runs the one-time upgrade again', () => {
@@ -305,7 +312,7 @@ test('a later seed version only adds exercises whose names are free', () => {
     inserted: 1,
     dropped: 0,
   });
-  expect(countExercises(db)).toBe(832);
+  expect(countExercises(db)).toBe(770);
 });
 
 test('a fresh install gets the whole library and the version', () => {
@@ -314,13 +321,14 @@ test('a fresh install gets the whole library and the version', () => {
     mapped: 0,
     merged: 0,
     dropped: 0,
-    inserted: 831,
+    inserted: 769,
     sessionsDeleted: 0,
+    removed: 0,
   });
   expect(count(db, 'exercise_aliases')).toBe(
     SEED_EXERCISES.reduce((n, e) => n + e.aliases.length, 0),
   );
-  expect(getSetting(db, 'library.version')).toBe('2');
+  expect(getSetting(db, 'library.version')).toBe('3');
 });
 
 test('syncLibrary keeps favourites, on a later start and a later seed version (GYM-107)', () => {
@@ -337,4 +345,22 @@ test('syncLibrary keeps favourites, on a later start and a later seed version (G
   );
 
   expect(listExercises(db, {}).find((e) => e.id === id)!.isFavourite).toBe(true);
+});
+
+test("syncLibrary keeps the trainer's hidden and importance settings (GYM-156)", () => {
+  const db = createTestDb();
+  syncLibrary(db, SEED_EXERCISES);
+  const id = listExercises(db, {}).find((e) => e.nameEn === 'Lateral Raise')!.id;
+  setHidden(db, id, true);
+  setImportance(db, id, 3);
+
+  syncLibrary(db, SEED_EXERCISES);
+  syncLibrary(
+    db,
+    [...SEED_EXERCISES, { ...SEED_EXERCISES[0], nameEn: 'Brand new lift', aliases: [] }],
+    4,
+  );
+
+  const e = listExercises(db, { includeHidden: true }).find((x) => x.id === id)!;
+  expect(e).toMatchObject({ isHidden: true, importance: 3 });
 });

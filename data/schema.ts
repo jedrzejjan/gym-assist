@@ -73,6 +73,9 @@ export const exercises = sqliteTable(
     // Starred by the trainer, listed first when choosing an exercise (GYM-107). The library sync
     // never changes it.
     isFavourite: integer('is_favourite', { mode: 'boolean' }).notNull().default(false),
+    // Hidden by the trainer: left out of the choose lists and the Library unless "Show hidden" is
+    // on; history and progress keep it (GYM-156). The library sync never changes it.
+    isHidden: integer('is_hidden', { mode: 'boolean' }).notNull().default(false),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
   },
