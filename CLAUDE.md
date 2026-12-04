@@ -6,6 +6,8 @@ It's built and run like a real product: it goes on the user's phone first, then 
 
 The full design is in `docs/superpowers/specs/2026-10-28-gym-assist-app-design.md`. Read it before planning or coding. If this file and the spec disagree, the spec wins. Update both when the user changes a decision.
 
+Before any task, read `docs/plans/INDEX.md`.
+
 ## Roles
 
 - **The user is the product owner.** They set priorities and approve product, design, architecture and business decisions. They run builds and test on their phone. They don't review code.
@@ -18,7 +20,7 @@ The full design is in `docs/superpowers/specs/2026-10-28-gym-assist-app-design.m
 
   Add the `needs-owner` label, explain the decision in plain language, and wait for the user's approval.
 - **Claude is the developer.** Claude writes and splits tickets, codes every ticket, writes tests, opens pull requests and keeps Jira up to date.
-- **Learning goal.** The user wants to learn how an AI coding agent works. Make the work visible: plans in Jira comments, sub-tasks that show how a task was split, and "Agent notes" in every pull request.
+- **Learning goal.** The user wants to learn how an AI coding agent works. Make the work visible: plans and steps in `docs/plans/`, sub-tasks that show how a task was split, and "Agent notes" in every pull request.
 
 ## Stack
 
@@ -52,19 +54,27 @@ Things the user moved to the backlog stay out of the MVP: editing and deleting c
 
 ## Working on a ticket
 
-1. Read the ticket in Jira. Ask the user about anything unclear.
-2. Post the plan as a Jira comment and create sub-tasks.
+1. Read `docs/plans/INDEX.md`, then the ticket's `plan.md`, not the Jira ticket. If the ticket has no plan, use its `docs/plans/BACKLOG.md` entry or Jira, and plan it first. Ask the user about anything unclear.
+2. Write the plan in the repo, not in a Jira comment: `docs/plans/NNN-short-name/plan.md` (why, what, Definition of Done, the steps), `steps/NN-short-name.md` (one step's how) and `history.md` (changes and why). Jira gets at most a pointer to the plan. Create sub-tasks if they help show the split.
 3. Move the ticket to In Progress. Create a branch named `<type>/GYM-<n>-short-name`.
 4. Write tests first, then the code.
 5. Open a pull request titled `<type>(<scope>): GYM-<n> <ticket name>`. The title becomes the squash commit. The description has three parts:
    - the ticket link;
    - the changes and how they were tested;
    - "Agent notes": the plan, what went wrong, and what the tests caught.
+
+   The pull request also updates the plan: it ticks each step ✓ or ○, writes a one-line outcome per done step, adds `history.md` lines, and sets the status in `INDEX.md`.
 6. When CI is green, move the ticket to In Review and run the review subagent.
    - If it requests changes, move the ticket back to In Progress, fix them, and review again.
    - Once it approves, wait for the user if the pull request needs owner approval.
    - Then squash-merge.
-7. Move the ticket to Done. Create backlog tickets for anything deferred.
+7. Move the ticket to Done. Then move the plan folder to `docs/plans/archive/` and its row to `archive/INDEX.md`, never before the merge. Add anything deferred to `BACKLOG.md` and Jira.
+
+**Plans:**
+- The plan file wins over Jira, and a `BACKLOG.md` entry wins over Jira. Change the repo copy first, then mirror it to Jira. If the user edits Jira directly, they say so, and the change goes into the repo.
+- A new plan gets the next ID: the highest in `INDEX.md` and `archive/INDEX.md`, plus 1. IDs are never reused.
+- A planning session puts all its plans in one `docs(plans)` pull request. A pull request that changes only `docs/plans/` merges on green CI without the review subagent, because the user approved the plans in the chat.
+- When the user reopens a task, move its folder and row back from `archive/` with the same ID, and add a line to `history.md`.
 
 - **Types:** `feat`, `fix`, `ci`, `build`, `test`, `refactor`, `docs`, `chore`, `perf`.
 - **Scopes:** `log`, `clients`, `exercises`, `recovery`, `progress`, `db`, `import`, `design`, `infra`.
@@ -76,12 +86,12 @@ Things the user moved to the backlog stay out of the MVP: editing and deleting c
 - The review subagent has approved the pull request, and so has the user if it needs owner approval.
 - The pull request is merged.
 - The Penpot design was followed.
-- Jira is up to date.
+- The plan in `docs/plans/` and Jira are up to date.
 
 ## Rules for Claude
 
 - Never push to `main` directly, and never bypass branch protection.
-- Merge only through a pull request with green CI and an approving subagent review, plus the user's approval when the pull request needs it.
+- Merge only through a pull request with green CI and an approving subagent review, plus the user's approval when the pull request needs it. A pull request that changes only `docs/plans/` needs green CI only (see "Plans").
 - Never handle secrets. `EXPO_TOKEN` and other tokens live in GitHub secrets, set by the user. Never commit `.env` files, keystores or Terraform state.
 - Never create accounts. The user creates the GitHub, Jira, Expo, Penpot and Google Play accounts and authorises each MCP connection.
 - Never run an EAS build unless the user asks.
