@@ -13,7 +13,7 @@ These files describe the `jedrzejjan/gym-assist` repo on GitHub as it is set tod
 | `ruleset.tf` | `protect-main`: PR only, squash only, CI checks `title` and `checks`, no force-push or delete |
 | `labels.tf` | The 14 labels |
 
-Each resource has an `import` block. They stay in the code for good: if the local state is lost, the next `apply` simply adopts everything again, as long as everything they name still exists on GitHub. If something was deleted by hand, remove its import block (or, for the ruleset, update its id).
+Each resource has an `import` block. They stay in the code for good: if the local state is lost, the next `apply` simply adopts everything again, as long as everything they name still exists on GitHub. If something was deleted by hand, remove its import block (for a label, just remove it from `labels`; for the ruleset, update its id).
 
 ## Running it (PowerShell, from this folder)
 

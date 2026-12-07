@@ -38,7 +38,8 @@ resource "github_issue_label" "this" {
 }
 
 import {
-  for_each = local.adopted_labels
+  # Only adopted labels still in `labels`, so removing a label just works.
+  for_each = setintersection(local.adopted_labels, keys(local.labels))
   to       = github_issue_label.this[each.key]
   id       = "gym-assist:${each.key}"
 }
