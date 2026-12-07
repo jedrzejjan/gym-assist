@@ -1,0 +1,6 @@
+# Local state and provider downloads: never commit
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+*.tfplan
