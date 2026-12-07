@@ -16,6 +16,16 @@ locals {
     "question"         = ["d876e3", "Further information is requested"]
     "wontfix"          = ["ffffff", "This will not be worked on"]
   }
+
+
+  # The labels that existed when Terraform adopted the repo (GYM-28). Only these
+  # are imported. A new label goes in `labels` only, so Terraform creates it
+  # (an import of a label that doesn't exist yet fails with a 404).
+  adopted_labels = toset([
+    "accessibility", "bug", "dependencies", "documentation", "duplicate",
+    "enhancement", "github_actions", "good first issue", "help wanted",
+    "invalid", "javascript", "needs-owner", "question", "wontfix",
+  ])
 }
 
 resource "github_issue_label" "this" {
@@ -28,7 +38,7 @@ resource "github_issue_label" "this" {
 }
 
 import {
-  for_each = local.labels
+  for_each = local.adopted_labels
   to       = github_issue_label.this[each.key]
   id       = "gym-assist:${each.key}"
 }

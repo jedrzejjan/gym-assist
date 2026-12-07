@@ -13,7 +13,7 @@ These files describe the `jedrzejjan/gym-assist` repo on GitHub as it is set tod
 | `ruleset.tf` | `protect-main`: PR only, squash only, CI checks `title` and `checks`, no force-push or delete |
 | `labels.tf` | The 14 labels |
 
-Each resource has an `import` block. They stay in the code for good: if the local state is lost, the next `apply` simply adopts everything again.
+Each resource has an `import` block. They stay in the code for good: if the local state is lost, the next `apply` simply adopts everything again, as long as everything they name still exists on GitHub. If something was deleted by hand, remove its import block (or, for the ruleset, update its id).
 
 ## Running it (PowerShell, from this folder)
 
@@ -42,6 +42,8 @@ The state is the local file `terraform.tfstate` in this folder (Terraform keeps 
 ## Changing a setting
 
 Change the `.tf` file in a PR (`chore(infra): GYM-<n> …`, label `needs-owner`), merge it, then run `plan` and `apply` locally. A change made by hand on GitHub shows up as a difference in the next `plan`.
+
+**A new label** goes in `labels` only, never in `adopted_labels`: the import list holds just the labels that existed at adoption, and importing a label that doesn't exist yet fails.
 
 ## Out of scope
 

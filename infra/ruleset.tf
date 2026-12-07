@@ -41,6 +41,8 @@ resource "github_repository_ruleset" "protect_main" {
   }
 }
 
+# 26851140 is the ruleset's id on GitHub. If the ruleset is ever deleted and
+# recreated by hand, update this id (gh api repos/jedrzejjan/gym-assist/rulesets).
 import {
   to = github_repository_ruleset.protect_main
   id = "gym-assist:26851140"

@@ -37,7 +37,7 @@ The full design is in `docs/superpowers/specs/2026-10-28-gym-assist-app-design.m
 0. **Foundations:** repo, Jira, MCP connections, CI, Expo skeleton.
 1. **UX design in Penpot:** flows, wireframes, then a clickable prototype. Each MVP ticket links to its Penpot board.
 2. **MVP on the phone:** a Home screen (Clients, Settings, Exercise library with Add exercise; since GYM-149 the library has exercises with aliases, grouped by 5 patterns: Knee dominant, Hip dominant, Push, Pull, Core; since GYM-156 it has 769, and the trainer can hide exercises and set their importance), an optional "Me" profile, clients with a basic profile (name, gender, date of birth, height, body-weight history), log session (reorder and remove exercises), history (read-only, with edit and delete), recovery, progress (Strength with a stored 1RM, Body with body weight), weight entry in kg or % of 1RM, bodyweight exercises, optional CSV import, JSON export. Kilograms only.
-3. **Backlog after the MVP.** **Terraform for the GitHub repo** is done (GYM-28): `infra/`, local and optional, state kept out of git. **Planning a session in advance comes second** (GYM-55).
+3. **Backlog after the MVP.** **Terraform for the GitHub repo** is done (GYM-28): `infra/`, local and optional, state kept out of git. **Planning a session in advance is next** (GYM-55).
 4. **Play Store:** privacy policy, GDPR, AAB build, testing tracks.
 
 Things the user moved to the backlog stay out of the MVP: editing and deleting custom exercises, extra set properties (box height, cardio, set notes; a note per exercise in a session was built in GYM-155), the left/right side, the server, session and month planning, the intake questionnaire, and body measurements other than weight.
