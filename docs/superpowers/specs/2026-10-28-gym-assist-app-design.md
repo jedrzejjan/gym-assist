@@ -39,7 +39,7 @@ The project has three aims:
 | UX design | Penpot, with its official MCP server |
 | Builds | EAS Build, manual trigger only |
 | Server | A backlog item. Chosen later. |
-| Terraform | First ticket after the MVP |
+| Terraform | `infra/`, local and optional (GYM-28) |
 
 ## 3. Stages
 
@@ -82,7 +82,7 @@ Two 2-week sprints:
 
 The order can change when the user reprioritises, but Terraform stays first. In priority order:
 
-1. **Terraform for the GitHub repo.** Bring the existing repo, branch protection, labels and security settings under Terraform with `terraform import`. Use the `integrations/github` provider. Keep the state outside git (HCP Terraform free tier, or local state with backups; check the current limits at setup). Keep `EXPO_TOKEN` out of Terraform. Infra PRs run `terraform fmt -check`, `validate` and `plan`. The user runs `apply` by hand.
+1. **Terraform for the GitHub repo.** Done in GYM-28. `infra/` describes the repo settings, the `protect-main` ruleset, the labels, the Actions permissions and the Dependabot alerts setting, with the `integrations/github` provider and `import` blocks kept in the code. Owner decision (2026-12-07): **local and optional**. The state is a local, gitignored file with no backup (the import blocks rebuild it), there is no CI job, and the owner runs `plan` and `apply` by hand only when they want to. `EXPO_TOKEN` stays out of Terraform.
 2. **Plan a session in advance and run it live** (GYM-55, High). Before meeting a client, the trainer prepares the session: exercises and target sets. During the meeting they follow the plan and log it, and can change anything on the fly: swap an exercise or its variation, change weight or reps, add or remove exercises. It reuses the log-session screens. One possible model (to be designed, not decided): a planned session is a session with targets filled in ahead of time; a `planned` status would also need a rule next to the one-draft rule.
 3. **Add exercise page.** Moved to the MVP on 2026-11-10 (GYM-70, Jira GYM-29); see section 5, Exercise library. Editing and deleting custom exercises stay here.
 4. **Extra set properties per exercise.** UI for box height, cardio speed and minutes, and set notes. The columns already exist (section 6). A note per exercise in a session was moved forward and built (GYM-155, section 4); a note per set stays here.

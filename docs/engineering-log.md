@@ -12,6 +12,14 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-12-07: Terraform for the GitHub repo, local and optional (GYM-28)
+- **Decisions (owner):** the state is a local file, not HCP Terraform or S3 (S3 would also break the "no AWS" rule). Then a second step: no CI job and no backup copy. The setup is local and optional: the owner *can* run `apply`, but nothing depends on it. Because no CI step can see the state, the ticket's "`plan` in CI" was dropped.
+- **Import blocks, kept for good:** each resource has an `import {}` block (Terraform 1.5+, `for_each` for the labels). The PR shows what gets adopted, and a lost state rebuilds itself on the next `apply`, so the state needs no backup.
+- **What's described:** the repo settings, the `protect-main` ruleset (PR only, squash only, the `title` and `checks` CI checks, no force-push or delete), the 14 labels, the Actions and workflow permissions, and Dependabot alerts (off). `prevent_destroy` on the repo. No token in code: the provider uses the owner's `gh` login.
+- **Done check:** `terraform plan` gives "19 to import, 0 to add, 0 to change, 0 to destroy", so GitHub doesn't change.
+- **What the plan caught:** the first plan showed "1 to change" on the repo. It came from two Terraform-only fields (`archive_on_destroy`, and the bookkeeping field that comes with `vulnerability_alerts`), not from GitHub settings. `archive_on_destroy` was dropped (`prevent_destroy` already blocks a destroy), and Dependabot alerts moved to their own resource, which also removed two deprecation warnings (`has_downloads` and `vulnerability_alerts`).
+- **Watch:** the repo is public, but secret scanning and push protection are off. Turning them on is now a one-line change; it's the owner's call, in a separate ticket.
+
 ### 2026-12-01: A smaller library, hidden exercises and the trainer's importance (GYM-156)
 - **Decisions (owner):** the owner went through the 101 importance-4 exercises on a checklist and removed 62, so the library goes from 831 to 769. The full 831 list stays in the repo, byte for byte (`data/seed/archive/exercises-831.json`), so any exercise can come back in a small update; there's no restore screen. The removed names are a committed list that `build-seed.mjs` skips, so a rebuild can't bring them back. On the phone, a one-time step (library v3) deletes them, except any that is logged, has a 1RM or is starred.
 - **Hide and importance:** hidden is its own column (`is_hidden`, migration 0004, schema 5), like favourites, not importance 5. Hidden exercises leave the choose lists, the pattern counts and search; the Library shows them with "Show hidden". The library sync never updates an existing row, so hidden, importance and favourites survive updates; a test pins that down.
