@@ -16,3 +16,4 @@ plan-critic, 2026-12-11: approach right, 1 High.
 - Step 01: the first throwaway commit (old `expo-router`) failed at typecheck, so it proved nothing; redone with old `expo-status-bar` (change-reviewer).
 - "Depends only on the commit" was wrong: the config-schema and React Native Directory checks still use the network. Reworded in `ci.yml`, spec, log and plan (change-reviewer). Owner kept the Directory check.
 - Step 03: four `relatedPackages` added to the ignore list (change-reviewer).
+- After merge (c6c15f6, 2026-12-12): CI on `main` green (run 48897941645). Manual "Expo updates" red at the online check, listing the 6 drifting packages (run 48897954864). Dependabot runs after the config change succeeded (config accepted). Dependabot PR #46 (datetimepicker, Expo-managed) left for the owner to close.

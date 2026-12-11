@@ -1,5 +1,5 @@
 # 001: Stop Expo releases from breaking CI
-Ticket: GYM-192 · Status: in progress
+Ticket: GYM-192 · Status: done (PR #67, c6c15f6)
 
 ## Why
 `npm run doctor` (expo-doctor 1.21.6) asks Expo's servers for the newest SDK 58 versions. So CI on `main` and every PR goes red whenever Expo publishes, with no change from us. It happened five times (GYM-101, GYM-150, GYM-159, GYM-189, and the Build Android run on 2026-12-10), and each time every PR was blocked until an update PR merged.

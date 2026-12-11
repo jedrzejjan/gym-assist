@@ -4,3 +4,4 @@ Plans whose work PR is merged. Each row moved here from `../INDEX.md` together w
 
 | ID | Title | Priority | Status | Ticket | Folder |
 |---|---|---|---|---|---|
+| 001 | Stop Expo releases from breaking CI | High | done | GYM-192 | [001-expo-drift-ci](001-expo-drift-ci/plan.md) |

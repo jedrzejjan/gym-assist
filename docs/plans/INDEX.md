@@ -4,7 +4,6 @@ Open plans for Gym Assist, one row per plan. Read this first, then open only the
 
 | ID | Title | Priority | Status | Ticket | Folder |
 |---|---|---|---|---|---|
-| 001 | Stop Expo releases from breaking CI | High | in progress | GYM-192 | [001-expo-drift-ci](001-expo-drift-ci/plan.md) |
 
 - **Example row:** `| 002 | Plan a session in advance | Medium | planned | GYM-55 | [002-plan-session](002-plan-session/plan.md) |`
 - **Priority:** set by the owner (Highest to Lowest); Jira mirrors it.
