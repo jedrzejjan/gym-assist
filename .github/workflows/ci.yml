@@ -47,4 +47,9 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:ci
-      - run: npm run doctor
+      # Offline, expo-doctor checks against the installed SDK's own version list, so the
+      # result depends only on this commit. New Expo releases are reported by expo-updates.yml.
+      - name: Expo check (against the installed SDK, offline)
+        run: npm run doctor
+        env:
+          EXPO_OFFLINE: '1'
