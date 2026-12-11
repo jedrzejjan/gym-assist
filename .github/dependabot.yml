@@ -6,6 +6,24 @@ updates:
       interval: weekly
     commit-message:
       prefix: chore
+    # These follow the Expo SDK. Update them with `npx expo install --fix`, never one by one.
+    ignore:
+      - dependency-name: 'expo'
+      - dependency-name: 'expo-*'
+      - dependency-name: '@expo/*'
+      - dependency-name: 'jest-expo'
+      - dependency-name: 'eslint-config-expo'
+      - dependency-name: 'react'
+      - dependency-name: 'react-dom'
+      - dependency-name: 'react-test-renderer'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: '@react-native-community/*'
+      # Not native modules, but Expo's SDK 58 version list sets them too.
+      - dependency-name: 'jest'
+      - dependency-name: '@types/jest'
+      - dependency-name: 'typescript'
+      - dependency-name: '@types/react'
   - package-ecosystem: github-actions
     directory: /
     schedule:

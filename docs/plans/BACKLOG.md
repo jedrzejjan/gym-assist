@@ -17,4 +17,9 @@ An entry wins over its Jira ticket: change the entry first, then mirror the chan
 
 ## Entries
 
-None yet.
+### GYM-? Pin the EAS CLI version in the Android build
+
+- **Why:** `build-android.yml` uses `eas-version: latest`, so a new EAS CLI release can change or break the build with no change from us, like the Expo drift fixed in GYM-192.
+- **What:** pin `eas-version` to a tested version, and update it on purpose.
+- **Definition of Done:** the build workflow names a fixed EAS CLI version, and a manual build still succeeds.
+- **Notes:** found while planning GYM-192 (plan 001). Priority and Jira ticket: for the owner.
