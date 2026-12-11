@@ -13,3 +13,6 @@ Copy the pattern of: `.github/workflows/ci.yml` step "Check PR title" (a named s
 Side effects: the required check is the job `checks`, whose name doesn't change, so branch protection is unaffected.
 Docs to update: none (step 04).
 Done when: (1) `EXPO_OFFLINE=1 npm run doctor` passes locally on the PR branch; (2) with `node_modules/expo-router/package.json` "version" temporarily set to 58.0.20, the same command fails and names expo-router (restore after); (3) the PR's `checks` job is green with no Expo version change in the PR; (4) one throwaway commit pinning `expo-router` to 58.0.20 gives a red `checks` run naming expo-router, then it is reverted (link both runs in the PR).
+
+Amendments:
+- (4) uses `expo-status-bar` 58.0.3, not `expo-router`: an old `expo-router` breaks typecheck, so the Expo check never ran (change-reviewer).

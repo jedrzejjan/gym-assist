@@ -6,3 +6,6 @@ Copy the pattern of: the existing npm entry in `.github/dependabot.yml`.
 Side effects: open Dependabot PRs (#49, #61, #62, #63) are not Expo-managed and are unaffected.
 Docs to update: none (step 04).
 Done when: (1) the YAML parses; (2) every package in `package.json` that appears in `node_modules/expo/bundledNativeModules.json`, plus `react-test-renderer`, matches one of the patterns (a short node script, run once and shown in the PR); (3) after the merge, GitHub's Dependabot config check reports no error (repo → Insights → Dependency graph → Dependabot).
+
+Amendments:
+- Also ignore `jest`, `@types/jest`, `typescript`, `@types/react`: Expo's SDK 58 version list (`relatedPackages`) sets them, and offline doctor no longer checks them (change-reviewer).

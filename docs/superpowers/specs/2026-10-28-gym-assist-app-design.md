@@ -356,7 +356,7 @@ Runs on every pull request to `main`, after every merge, and when called by anot
 | Lint | ESLint and Prettier check |
 | Type-check | `tsc --noEmit` |
 | Unit tests | Jest with a coverage report |
-| Expo check | `npx expo-doctor@1.21.6` (pinned because 1.21.7 is broken, GYM-73), run offline (`EXPO_OFFLINE=1`): it checks against the installed SDK's own version list, so the result depends only on the commit (GYM-192) |
+| Expo check | `npx expo-doctor@1.21.6` (pinned because 1.21.7 is broken, GYM-73), run offline (`EXPO_OFFLINE=1`): its package version check then uses the installed SDK's own version list, so new Expo releases don't turn it red. The config-schema and React Native Directory checks still use the network (GYM-192) |
 
 All steps are required status checks on `main`.
 
@@ -381,7 +381,7 @@ All steps are required status checks on `main`.
 
 - `main` is protected: pull request required, required checks must pass, no force push.
 - Squash merge only. Branches are deleted after merge.
-- Dependabot opens weekly update PRs. It ignores Expo-managed packages (`expo`, `expo-*`, `@expo/*`, `jest-expo`, `eslint-config-expo`, `react`, `react-dom`, `react-test-renderer`, `react-native`, `react-native-*`, `@react-native-community/*`), which move only with `npx expo install --fix` (GYM-192).
+- Dependabot opens weekly update PRs. It ignores Expo-managed packages (`expo`, `expo-*`, `@expo/*`, `jest-expo`, `eslint-config-expo`, `react`, `react-dom`, `react-test-renderer`, `react-native`, `react-native-*`, `@react-native-community/*`, and `jest`, `@types/jest`, `typescript`, `@types/react`, which the SDK's version list also sets), which move only with `npx expo install --fix` (GYM-192).
 - The only secret is `EXPO_TOKEN`. `.env` files are ignored by git.
 
 ### Commit and branch convention

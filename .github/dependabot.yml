@@ -19,6 +19,11 @@ updates:
       - dependency-name: 'react-native'
       - dependency-name: 'react-native-*'
       - dependency-name: '@react-native-community/*'
+      # Not native modules, but Expo's SDK 58 version list sets them too.
+      - dependency-name: 'jest'
+      - dependency-name: '@types/jest'
+      - dependency-name: 'typescript'
+      - dependency-name: '@types/react'
   - package-ecosystem: github-actions
     directory: /
     schedule:
