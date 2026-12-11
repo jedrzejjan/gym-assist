@@ -11,3 +11,5 @@ plan-critic, 2026-12-11: approach right, 1 High.
 
 ## Deviations
 - 2026-12-11: the plan ships in the GYM-192 work PR, not its own `docs(plans)` PR (owner: "Yes, one PR"). A plans-only PR couldn't go green, because `main` CI was red from the drift this plan fixes.
+- Step 02: the YAML check used `js-yaml` from `node_modules` (no Python `yaml`, no `yaml` package).
+- Steps 02–04: step-verifier found no gaps; their after-merge checks (manual run, Dependabot config check) are done after the merge.
