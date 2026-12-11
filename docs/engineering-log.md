@@ -12,6 +12,12 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-12-12: CI checks Expo versions offline; a weekly job reports new releases (GYM-192)
+- **Problem:** `expo-doctor` asked Expo's servers for the newest SDK versions, so the same commit went red whenever Expo published. It blocked every PR five times (GYM-101, GYM-150, GYM-159, GYM-189, the Build Android run on 2026-12-10).
+- **Decision (owner):** CI runs `doctor` with `EXPO_OFFLINE=1`, so it checks against the installed `expo` package's own version list and depends only on the commit. Tested on `main`: online 19/20 ("6 packages out of date"), offline 20/20, and offline with `expo-router` faked to 58.0.20 it fails and names it.
+- **Updates:** a weekly "Expo updates" workflow (`expo-updates.yml`) runs the online check and goes red when Expo has new versions. It's not required, so it blocks nothing; updating is an `npx expo install --fix` PR when the owner asks. Dependabot ignores the 20 Expo-managed packages.
+- **Process:** the plan (001) shipped in the work PR instead of its own `docs(plans)` PR, because a plans-only PR couldn't go green on the red `main` (found by plan-critic; owner: "Yes, one PR").
+
 ### 2026-12-04: Plans live in the repo, in `docs/plans/` (GYM-188)
 - **Decision (owner):** plans and their steps move from Jira comments to `docs/plans/`: `INDEX.md` → `NNN-short-name/plan.md` → `steps/`, plus `history.md`, `archive/` and `BACKLOG.md`. The plan file and a BACKLOG entry win over Jira; Jira mirrors them. A new session reads the INDEX first, so "work on GYM-n" is enough.
 - **Merge rules:** a planning session opens one `docs(plans)` PR, which merges on green CI without the review subagent. A plan is archived only after its work PR is merged; IDs are never reused.

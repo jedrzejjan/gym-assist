@@ -106,7 +106,7 @@ The items below came from a review of this spec, not from the user. In Jira they
     - Run the data tests on `better-sqlite3` through Drizzle, because `expo-sqlite` does not run in Jest. Write down that Node's SQLite can behave slightly differently from the phone's.
     - Add a migration test that upgrades a database with realistic data from schema version N to N+1.
     - Set a coverage threshold of about 90% for `domain/` only.
-    - Make Dependabot ignore Expo-managed packages, and upgrade those with `npx expo install --fix`.
+    - ~~Make Dependabot ignore Expo-managed packages, and upgrade those with `npx expo install --fix`.~~ Done in GYM-192.
 19. **Soft deletes for sync** `[AI generated, Low]`. Part of the server work in item 6. Add `deleted_at` or a tombstone table, designed for the chosen server. Until sync exists, deletes stay hard deletes, because there is no other device to tell.
 20. **App lock and GDPR basics** `[AI generated, Low]`
     - PIN or fingerprint lock with `expo-local-authentication`.
@@ -356,9 +356,16 @@ Runs on every pull request to `main`, after every merge, and when called by anot
 | Lint | ESLint and Prettier check |
 | Type-check | `tsc --noEmit` |
 | Unit tests | Jest with a coverage report |
-| Expo check | `npx expo-doctor@1.21.6` (pinned because 1.21.7 is broken, GYM-73) |
+| Expo check | `npx expo-doctor@1.21.6` (pinned because 1.21.7 is broken, GYM-73), run offline (`EXPO_OFFLINE=1`): it checks against the installed SDK's own version list, so the result depends only on the commit (GYM-192) |
 
 All steps are required status checks on `main`.
+
+### `expo-updates.yml`
+
+- **Trigger:** weekly (Mondays, 06:00 UTC) and manual (`workflow_dispatch`).
+- **Job:** `npm run doctor` online, which asks Expo's servers for the newest SDK versions. Its output goes to the run summary.
+- **Red** means Expo published new versions. Update them with `npx expo install --fix` in its own pull request.
+- Not a required check, so it blocks nothing (GYM-192).
 
 ### `build-android.yml`
 
@@ -374,7 +381,7 @@ All steps are required status checks on `main`.
 
 - `main` is protected: pull request required, required checks must pass, no force push.
 - Squash merge only. Branches are deleted after merge.
-- Dependabot opens weekly update PRs.
+- Dependabot opens weekly update PRs. It ignores Expo-managed packages (`expo`, `expo-*`, `@expo/*`, `jest-expo`, `eslint-config-expo`, `react`, `react-dom`, `react-test-renderer`, `react-native`, `react-native-*`, `@react-native-community/*`), which move only with `npx expo install --fix` (GYM-192).
 - The only secret is `EXPO_TOKEN`. `.env` files are ignored by git.
 
 ### Commit and branch convention
