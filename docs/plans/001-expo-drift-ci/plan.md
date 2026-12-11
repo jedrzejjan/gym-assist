@@ -30,7 +30,7 @@ Ticket: GYM-192 · Status: in progress
 - [x] 02 Weekly "Expo updates" workflow — steps/02-weekly-expo-updates.md
       Outcome: new `.github/workflows/expo-updates.yml` (Mondays 06:00 UTC + manual), online `npm run doctor` into the run summary, fails on drift. Manual run after merge still to check.
 - [x] 03 Dependabot ignores Expo-managed packages — steps/03-dependabot-ignore-expo.md
-      Outcome: `.github/dependabot.yml` npm entry ignores 11 patterns; a script showed all 20 Expo-managed deps covered, no others. GitHub config check after merge still to check.
+      Outcome: `.github/dependabot.yml` npm entry ignores the Expo-managed packages (11 patterns; a script showed all 20 covered, no others), plus 4 from Expo's version list (see Amendments). GitHub config check after merge still to check.
 - [x] 04 Docs: spec, engineering log, GYM-38 — steps/04-docs.md
       Outcome: spec (CI table, `expo-updates.yml` section, Dependabot rule, item 18), engineering-log Decisions entry, BACKLOG entry for pinning `eas-version`; GYM-38 description updated in Jira.
 
