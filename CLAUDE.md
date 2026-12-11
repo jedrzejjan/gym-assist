@@ -77,7 +77,7 @@ Things the user moved to the backlog stay out of the MVP: editing and deleting c
 - When the user reopens a task, move its folder and row back from `archive/` with the same ID, and add a line to `history.md`.
 
 - **Types:** `feat`, `fix`, `ci`, `build`, `test`, `refactor`, `docs`, `chore`, `perf`.
-- **Scopes:** `log`, `clients`, `exercises`, `recovery`, `progress`, `db`, `import`, `design`, `infra`.
+- **Scopes:** `log`, `clients`, `exercises`, `recovery`, `progress`, `db`, `import`, `design`, `infra`, `plans` (pull requests that change only `docs/plans/`).
 - **One squash commit per ticket.**
 
 **Definition of Done:**
