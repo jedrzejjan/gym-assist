@@ -388,7 +388,7 @@ All steps are required status checks on `main`.
 
 - **Squash commit (the PR title):** `<type>(<scope>): GYM-<n> <ticket name>`, for example `feat(log): GYM-12 Log set screen`.
 - **Types:** `feat`, `fix`, `ci`, `build`, `test`, `refactor`, `docs`, `chore`, `perf`.
-- **Scopes:** `log`, `clients`, `exercises`, `recovery`, `progress`, `db`, `import`, `design`, `infra`.
+- **Scopes:** `log`, `clients`, `exercises`, `recovery`, `progress`, `db`, `import`, `design`, `infra`, `plans` (pull requests that change only `docs/plans/`).
 - **Branch:** `<type>/GYM-<n>-short-name`, for example `feat/GYM-12-log-set-screen`.
 
 ## 8. Workflow: Jira, GitHub and Claude
