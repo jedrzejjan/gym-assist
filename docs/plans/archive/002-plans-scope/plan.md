@@ -1,11 +1,11 @@
 # 002: Allow the plans scope in PR titles
-Ticket: GYM-193 · Status: in progress
+Ticket: GYM-193 · Status: done
 
 ## Why
 CLAUDE.md (GYM-188) says plan PRs are titled `docs(plans): …`, but commitlint only allowed the scopes `log` … `infra`, so every plans PR failed its title check. PR #70 had to be retitled `docs(infra)`.
 
 ## What
-Add `plans` to `scope-enum` in `commitlint.config.js`, and to the Scopes lists in CLAUDE.md and the spec.
+Add `plans` to `scope-enum` in `commitlint.config.js`, and to the Scopes lists in CLAUDE.md, the spec and README.md.
 
 ## Definition of Done
 - `docs(plans): GYM-<n> …` passes the commitlint test (`scripts/__tests__/commitlint.test.js`), in CI too. (This PR isn't plans-only, so its own title uses `ci(infra)`.)
