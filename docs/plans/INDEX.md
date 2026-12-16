@@ -4,7 +4,6 @@ Open plans for Gym Assist, one row per plan. Read this first, then open only the
 
 | ID | Title | Priority | Status | Ticket | Folder |
 |---|---|---|---|---|---|
-| 002 | Allow the plans scope in PR titles | Medium | in progress | GYM-193 | [002-plans-scope](002-plans-scope/plan.md) |
 
 - **Example row:** `| 003 | Plan a session in advance | Medium | planned | GYM-55 | [003-plan-session](003-plan-session/plan.md) |`
 - **Priority:** set by the owner (Highest to Lowest); Jira mirrors it.
