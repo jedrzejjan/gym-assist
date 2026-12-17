@@ -47,4 +47,10 @@ jobs:
       - run: npm run format:check
       - run: npm run typecheck
       - run: npm run test:ci
-      - run: npm run doctor
+      # EXPO_OFFLINE makes the package version check use the installed SDK's own version
+      # list, so new Expo releases don't turn it red (expo-updates.yml reports them).
+      # The config-schema and React Native Directory checks still use the network.
+      - name: Expo check (against the installed SDK, offline)
+        run: npm run doctor
+        env:
+          EXPO_OFFLINE: '1'

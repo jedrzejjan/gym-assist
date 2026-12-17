@@ -1,0 +1,36 @@
+name: Expo updates
+
+# Weekly report: asks Expo's servers which SDK 58 versions are newest (online
+# expo-doctor). Red here means Expo published new versions; update them with
+# `npx expo install --fix` in its own pull request. This workflow is not a required
+# check, so it blocks nothing. CI itself checks offline, against the installed SDK
+# (ci.yml). GitHub pauses scheduled workflows after 60 days with no repo activity.
+on:
+  schedule:
+    - cron: '0 6 * * 1' # Mondays, 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  expo-updates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Check for newer Expo versions (online)
+        run: |
+          set -o pipefail
+          {
+            echo '## Expo updates'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          status=0
+          npm run doctor 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || status=$?
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          exit "$status"

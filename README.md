@@ -13,4 +13,4 @@ Every change reaches `main` through a pull request, which is squash-merged into 
 - **PR title:** `<type>(<scope>): GYM-<n> <ticket name>`, for example `feat(log): GYM-12 Log set screen`.
 - **Branch:** `<type>/GYM-<n>-short-name`.
 - **Types:** `feat`, `fix`, `ci`, `build`, `test`, `refactor`, `docs`, `chore`, `perf`.
-- **Scopes:** `log`, `clients`, `exercises`, `recovery`, `progress`, `db`, `import`, `design`, `infra`.
+- **Scopes:** `log`, `clients`, `exercises`, `recovery`, `progress`, `db`, `import`, `design`, `infra`, `plans` (pull requests that change only `docs/plans/`).

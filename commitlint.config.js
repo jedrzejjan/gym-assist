@@ -16,7 +16,18 @@ module.exports = {
     'scope-enum': [
       2,
       'always',
-      ['log', 'clients', 'exercises', 'recovery', 'progress', 'db', 'import', 'design', 'infra'],
+      [
+        'log',
+        'clients',
+        'exercises',
+        'recovery',
+        'progress',
+        'db',
+        'import',
+        'design',
+        'infra',
+        'plans',
+      ],
     ],
     'scope-empty': [2, 'never'],
     // Ticket names start with a capital letter ("GYM-12 Log set screen").

@@ -10,12 +10,14 @@ function isValid(title) {
   return result.status === 0;
 }
 
-test.each(['feat(log): GYM-12 Log set screen', 'chore(infra): GYM-3 Move legacy tool'])(
-  'accepts %s',
-  (title) => {
-    expect(isValid(title)).toBe(true);
-  },
-);
+test.each([
+  'feat(log): GYM-12 Log set screen',
+  'chore(infra): GYM-3 Move legacy tool',
+  // Plans-only PRs (CLAUDE.md, "Plans").
+  'docs(plans): GYM-55 Plan a session in advance',
+])('accepts %s', (title) => {
+  expect(isValid(title)).toBe(true);
+});
 
 test.each([
   ['no ticket key', 'feat(log): Log set screen'],

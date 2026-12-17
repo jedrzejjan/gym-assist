@@ -12,6 +12,12 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 
 ## Decisions
 
+### 2026-12-12: CI checks Expo versions offline; a weekly job reports new releases (GYM-192)
+- **Problem:** `expo-doctor` asked Expo's servers for the newest SDK versions, so the same commit went red whenever Expo published. It blocked every PR five times (GYM-101, GYM-150, GYM-159, GYM-189, the Build Android run on 2026-12-10).
+- **Decision (owner):** CI runs `doctor` with `EXPO_OFFLINE=1`, so its package version check uses the installed `expo` package's own version list and new Expo releases don't turn it red. Two other doctor checks (Expo config schema, React Native Directory) still call online services; change-reviewer caught that the first wording claimed otherwise. Tested on `main`: online 19/20 ("6 packages out of date"), offline 20/20, and offline with `expo-router` faked to 58.0.20 it fails and names it.
+- **Updates:** a weekly "Expo updates" workflow (`expo-updates.yml`) runs the online check and goes red when Expo has new versions. It's not required, so it blocks nothing; updating is an `npx expo install --fix` PR when the owner asks. Dependabot ignores the Expo-managed packages and the extra ones Expo's version list sets (list in `.github/dependabot.yml`).
+- **Process:** the plan (001) shipped in the work PR instead of its own `docs(plans)` PR, because a plans-only PR couldn't go green on the red `main` (found by plan-critic; owner: "Yes, one PR").
+
 ### 2026-12-07: Terraform for the GitHub repo, local and optional (GYM-28)
 - **Decisions (owner):** the state is a local file, not HCP Terraform or S3 (S3 would also break the "no AWS" rule). Then a second step: no CI job and no backup copy. The setup is local and optional: the owner *can* run `apply`, but nothing depends on it. Because no CI step can see the state, the ticket's "`plan` in CI" was dropped.
 - **Import blocks, kept for good:** each resource has an `import {}` block (Terraform 1.5+, `for_each` for the labels). The PR shows what gets adopted, and a lost state rebuilds itself on the next `apply`, so the state needs no backup.
@@ -20,6 +26,11 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 - **What the plan caught:** the first plan showed "1 to change" on the repo. It came from two Terraform-only fields (`archive_on_destroy`, and the bookkeeping field that comes with `vulnerability_alerts`), not from GitHub settings. `archive_on_destroy` was dropped (`prevent_destroy` already blocks a destroy), and Dependabot alerts moved to their own resource, which also removed two deprecation warnings (`has_downloads` and `vulnerability_alerts`).
 - **What the review caught:** the label import loop used the same list as the labels themselves, so adding a new label would make every `plan` fail with a 404 (Terraform would try to import a label that doesn't exist yet). The import now loops over a fixed list of the 14 adopted labels; a new label goes only in the main list and gets created. The README also says a lost state rebuilds only while everything the import blocks name still exists on GitHub, and the ruleset id has a note to update it if the ruleset is ever recreated.
 - **Watch:** the repo is public, but secret scanning and push protection are off. Turning them on is now a one-line change; it's the owner's call, in a separate ticket.
+
+### 2026-12-04: Plans live in the repo, in `docs/plans/` (GYM-188)
+- **Decision (owner):** plans and their steps move from Jira comments to `docs/plans/`: `INDEX.md` → `NNN-short-name/plan.md` → `steps/`, plus `history.md`, `archive/` and `BACKLOG.md`. The plan file and a BACKLOG entry win over Jira; Jira mirrors them. A new session reads the INDEX first, so "work on GYM-n" is enough.
+- **Merge rules:** a planning session opens one `docs(plans)` PR, which merges on green CI without the review subagent. A plan is archived only after its work PR is merged; IDs are never reused.
+- **What the review caught:** CLAUDE.md still sent new ideas only to the Jira backlog, and didn't say a new plan must be merged before the work branch. Both fixed before merge.
 
 ### 2026-12-01: A smaller library, hidden exercises and the trainer's importance (GYM-156)
 - **Decisions (owner):** the owner went through the 101 importance-4 exercises on a checklist and removed 62, so the library goes from 831 to 769. The full 831 list stays in the repo, byte for byte (`data/seed/archive/exercises-831.json`), so any exercise can come back in a small update; there's no restore screen. The removed names are a committed list that `build-seed.mjs` skips, so a rebuild can't bring them back. On the phone, a one-time step (library v3) deletes them, except any that is logged, has a 1RM or is starred.
@@ -177,6 +188,11 @@ Links: Jira `https://jedrosz.atlassian.net/browse/GYM-<n>`, GitHub `https://gith
 - **Why:** one story, one reviewable PR. The split is by what the user can do, not by technical layer.
 
 ## Incidents and bugs
+
+### 2026-12-04: CI red again after Expo patch releases (GYM-189, blocked GYM-188)
+- **What:** `npm run doctor` failed on `main` and PR #64 after Expo released `expo` 58.1.1, `expo-router` 58.0.34 and `expo-file-system` 58.0.16. The fourth time this drift has blocked every PR.
+- **Fix:** `npx expo install --fix` in its own PR (#65), merged first; #64 was rebased on it. The lockfile also moved `@expo/metro` to 58.1.0, so a Metro bundle on the phone is worth checking before the next EAS build.
+- **Still open:** GYM-38 (make `expo-doctor` advisory) and GYM-43 (Expo upgrade routine).
 
 ### 2026-11-29: CI red again after Expo upstream releases (GYM-159, after GYM-101 and GYM-150)
 - **What:** `npm run doctor` failed on PR #53 because Expo released `expo` 58.1.0 and five patch versions. Nothing in our code changed. It's the third time this kind of drift has blocked every PR.
